@@ -1,0 +1,16 @@
+{
+  "name": "lcars-fimtale",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LCARS-FimTale static reader — native HTML/CSS/JavaScript, no application build step",
+  "scripts": {
+    "test": "npm run test:unit && npm run test:static && npm run test:browser",
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "test:browser": "playwright test",
+    "test:browser:chromium": "playwright test --project=chromium",
+    "test:static": "node scripts/prepare-pages.mjs .pages-dist && node tests/static/check.mjs .pages-dist"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}

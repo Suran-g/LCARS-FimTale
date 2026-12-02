@@ -3394,3 +3394,983 @@ footer:has(.footer-frame) {
 		text-align: left;
 	}
 }
+/*
+ * Active-page CSP note
+ * --------------------
+ * The legacy LCARS 24.2 pages still contain <style> blocks, style attributes
+ * and small dynamic style updates. Their meta policy therefore records the
+ * deliberate exception: style-src 'self' 'unsafe-inline'. Scripts have no such
+ * exception (script-src 'self'); inline business scripts/handlers stay banned.
+ */
+
+.compatibility-page {
+	margin: 0;
+	min-height: 100vh;
+	background: #000;
+	color: var(--gray);
+}
+
+.compatibility-main {
+	max-width: 48rem;
+	margin: 0 auto;
+	padding: 3rem 1.5rem;
+}
+
+.compatibility-main a,
+.compatibility-attribution a {
+	color: var(--bluey);
+}
+
+.compatibility-attribution {
+	max-width: 48rem;
+	margin: 0 auto;
+	padding: 1rem 1.5rem 3rem;
+}
+
+/* ==========================================================================
+   Project additions: discovery, shared states and pagination (Task 7)
+   --------------------------------------------------------------------------
+   These classes are used by assets/novel-ui.js and the reader's list views.
+   They keep the LCARS 24.2 palette and pill geometry; they do not introduce
+   a second visual system.
+   ========================================================================== */
+
+.discovery-controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: .75rem;
+	margin-bottom: .5rem;
+}
+
+.search-container {
+	flex-wrap: wrap;
+	align-items: flex-end;
+}
+
+.discovery-controls .search-input,
+.search-container .search-input {
+	flex: 1 1 180px;
+	min-width: 0;
+}
+
+.control-label {
+	flex: 0 0 auto;
+	color: var(--gray);
+	font-size: .8rem;
+	letter-spacing: .05em;
+	text-transform: uppercase;
+}
+
+.sort-select {
+	min-height: 2.75rem;
+	padding: .5rem .75rem;
+	background: rgba(0, 0, 0, .5);
+	border: 2px solid var(--bluey);
+	border-radius: 10px;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.refresh-btn {
+	padding: .75rem 1.25rem;
+	background: var(--violet-creme);
+	border: 0;
+	border-radius: 15px;
+	color: #000;
+	font-weight: bold;
+	font-size: 1rem;
+	cursor: pointer;
+}
+
+.refresh-btn:hover,
+.sort-select:hover {
+	filter: brightness(115%);
+}
+
+.sort-note,
+.list-note {
+	color: var(--gray);
+	font-size: .8rem;
+	line-height: 1.5;
+	margin: .35rem 0 .75rem;
+}
+
+.result-status {
+	color: var(--gray);
+	font-size: .85rem;
+	margin: .25rem 0 .75rem;
+	min-height: 1.2em;
+}
+
+.inline-validation {
+	color: var(--tomato);
+	border-left: 4px solid var(--tomato);
+	background: rgba(255, 85, 85, .1);
+	padding: .5rem .75rem;
+	margin: .5rem 0;
+	font-size: .9rem;
+}
+
+.page-notice {
+	padding: .6rem .9rem;
+	margin: .75rem 0 1rem;
+	border-left: 4px solid var(--gold);
+	background: rgba(255, 170, 0, .1);
+	color: var(--gold);
+	font-size: .85rem;
+}
+
+/* --- shared view states -------------------------------------------------- */
+
+.novel-state {
+	padding: 1rem 1.25rem;
+	margin: 1rem 0;
+	border-left: 4px solid var(--bluey);
+	background: rgba(137, 153, 255, .08);
+}
+
+.novel-state-message {
+	margin: 0;
+	line-height: 1.55;
+}
+
+.novel-state-actions {
+	margin: .75rem 0 0;
+}
+
+.novel-state-action {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.25rem;
+	padding: .4rem 1.25rem;
+	border: 0;
+	border-radius: 100vmax;
+	background: var(--butterscotch);
+	color: #000;
+	font: inherit;
+	font-weight: bold;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.novel-state-action:hover {
+	filter: brightness(115%);
+}
+
+.novel-state-loading {
+	border-left-color: var(--bluey);
+	color: var(--bluey);
+}
+
+.novel-state-empty {
+	border-left-color: var(--gray);
+	color: var(--violet-creme);
+}
+
+.novel-state-error {
+	border-left-color: var(--red);
+	background: rgba(204, 68, 68, .12);
+	color: var(--almond);
+}
+
+.novel-state-no-credentials {
+	border-left-color: var(--butterscotch);
+	background: rgba(249, 153, 102, .12);
+	color: var(--butterscotch);
+}
+
+.novel-state-unsupported {
+	border-left-color: var(--gold);
+	background: rgba(255, 170, 0, .1);
+	color: var(--gold);
+}
+
+/* --- topic cards --------------------------------------------------------- */
+
+.novel-topic-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.novel-topic-item {
+	margin: 0;
+	padding: 0;
+}
+
+button.novel-list-item,
+button.hot-item,
+button.recommend-card {
+	border: 0;
+	font: inherit;
+	color: inherit;
+	text-align: left;
+}
+
+button.novel-list-item,
+button.hot-item {
+	width: 100%;
+}
+
+button.hot-item {
+	border-left: 4px solid var(--butterscotch);
+}
+
+button.novel-list-item {
+	border-left: 4px solid var(--bluey);
+}
+
+button.recommend-card {
+	border-left: 4px solid var(--butterscotch);
+}
+
+.novel-topic-card {
+	gap: .25rem;
+}
+
+.novel-topic-title,
+.novel-topic-meta,
+.hot-title,
+.hot-meta,
+.rc-title,
+.rc-meta {
+	display: block;
+}
+
+.novel-topic-meta {
+	color: var(--gray);
+	font-size: .85rem;
+}
+
+.novel-topic-score,
+.novel-score-badge {
+	display: inline-block;
+	align-self: flex-start;
+	margin-top: .35rem;
+	padding: .12rem .65rem;
+	border-radius: 100vmax;
+	background: rgba(249, 153, 102, .16);
+	color: var(--butterscotch);
+	font-size: .75rem;
+	font-weight: bold;
+	letter-spacing: .03em;
+}
+
+.novel-topic-static {
+	cursor: default;
+}
+
+.hot-body {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: .2rem;
+}
+
+/* --- pagination ---------------------------------------------------------- */
+
+.pagination-host {
+	margin-top: .75rem;
+}
+
+.novel-pagination {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .75rem;
+}
+
+.novel-page-btn {
+	padding: .45rem 1.1rem;
+	border: 0;
+	border-radius: 100vmax;
+	background: var(--bluey);
+	color: #000;
+	font: inherit;
+	font-weight: bold;
+	cursor: pointer;
+}
+
+.novel-page-btn:hover:not(:disabled) {
+	filter: brightness(115%);
+}
+
+.novel-page-btn:disabled {
+	background: var(--gray);
+	color: #ccc;
+	cursor: not-allowed;
+}
+
+.novel-page-indicator {
+	color: var(--violet-creme);
+	font-size: .85rem;
+}
+
+@media (max-width: 480px) {
+	.discovery-controls,
+	.search-container {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.control-label {
+		margin-bottom: -.4rem;
+	}
+
+	.novel-pagination {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.novel-page-btn {
+		width: 100%;
+	}
+}
+
+/* --- local continue reading --------------------------------------------- */
+
+.progress-host {
+	margin: .75rem 0 1.25rem;
+}
+
+.novel-progress {
+	padding: .75rem 1rem 1rem;
+	border-left: 4px solid var(--butterscotch);
+	background: rgba(249, 153, 102, .07);
+}
+
+.progress-heading {
+	margin: 0 0 .5rem;
+	color: var(--butterscotch);
+	font-size: .9rem;
+	text-transform: uppercase;
+	letter-spacing: .06em;
+}
+
+.progress-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: .5rem;
+}
+
+.progress-item {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: stretch;
+	gap: .5rem;
+}
+
+.progress-open {
+	flex: 1 1 12rem;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: .15rem;
+	padding: .5rem .9rem;
+	border: 0;
+	border-left: 3px solid var(--bluey);
+	border-radius: 0 100vmax 100vmax 0;
+	background: rgba(137, 153, 255, .12);
+	color: var(--almond-creme);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.progress-open:hover,
+.progress-open:focus-visible {
+	background: rgba(137, 153, 255, .22);
+}
+
+.progress-title {
+	font-weight: bold;
+}
+
+.progress-meta {
+	color: var(--gray);
+	font-size: .8rem;
+}
+
+.progress-remove,
+.progress-clear {
+	min-height: 2.25rem;
+	padding: .4rem 1rem;
+	border: 0;
+	border-radius: 100vmax;
+	background: transparent;
+	color: var(--gold);
+	font: inherit;
+	font-size: .85rem;
+	cursor: pointer;
+}
+
+.progress-clear {
+	margin-top: .75rem;
+	background: rgba(255, 170, 0, .12);
+	color: var(--gold);
+}
+
+.progress-remove:hover,
+.progress-clear:hover {
+	filter: brightness(115%);
+}
+
+/* --- read notices and progress status ----------------------------------- */
+
+.read-notice,
+.progress-status {
+	margin: .75rem 0 0;
+	padding: .5rem .85rem;
+	border-left: 4px solid var(--gold);
+	background: rgba(255, 170, 0, .1);
+	color: var(--gold);
+	font-size: .85rem;
+	line-height: 1.5;
+}
+
+.progress-status {
+	border-left-color: var(--red);
+	background: rgba(204, 68, 68, .12);
+	color: var(--almond);
+}
+
+.read-recover-btn {
+	min-height: 2rem;
+	margin-left: .5rem;
+	padding: .25rem .9rem;
+	border: 0;
+	border-radius: 100vmax;
+	background: var(--butterscotch);
+	color: #000;
+	font: inherit;
+	font-weight: bold;
+	cursor: pointer;
+}
+
+.read-official-link {
+	color: var(--gold);
+	font-weight: bold;
+}
+
+/* --- read-only comments -------------------------------------------------- */
+
+.novel-comments {
+	margin: .75rem 0 1rem;
+}
+
+.comment-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: .85rem;
+}
+
+.comment-item {
+	padding: .75rem 1rem;
+	border-left: 4px solid var(--bluey);
+	background: rgba(137, 153, 255, .07);
+}
+
+.comment-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: .75rem;
+	margin-bottom: .4rem;
+}
+
+.comment-author {
+	color: var(--butterscotch);
+	font-weight: bold;
+}
+
+.comment-time {
+	color: var(--gray);
+	font-size: .8rem;
+}
+
+.comment-content {
+	line-height: 1.65;
+	overflow-wrap: anywhere;
+}
+
+.comment-content p {
+	margin: .25rem 0;
+}
+
+.comment-stats {
+	margin-top: .4rem;
+	color: var(--gray);
+	font-size: .8rem;
+}
+
+.comments-pagination {
+	margin-top: .75rem;
+}
+
+.comments-external {
+	margin: .75rem 0 0;
+}
+
+.comments-external-link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.25rem;
+	padding: .4rem 1.25rem;
+	border-radius: 100vmax;
+	background: var(--butterscotch);
+	color: #000;
+	font-weight: bold;
+	text-decoration: none;
+}
+
+.comments-external-link:hover {
+	filter: brightness(115%);
+}
+
+/* --- account and taxonomy views ----------------------------------------- */
+
+.reader-view-nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .5rem;
+	margin: 0 0 1rem;
+	padding-bottom: .75rem;
+	border-bottom: 2px solid rgba(201, 153, 255, .25);
+}
+
+.reader-view-nav button {
+	min-height: 2.25rem;
+	padding: .4rem 1.15rem;
+	border: 0;
+	border-radius: 100vmax;
+	background: var(--bluey);
+	color: #000;
+	font: inherit;
+	font-weight: bold;
+	letter-spacing: .04em;
+	cursor: pointer;
+}
+
+.reader-view-nav button:hover {
+	filter: brightness(115%);
+}
+
+.author-link {
+	border: 0;
+	background: transparent;
+	color: var(--butterscotch);
+	font: inherit;
+	font-weight: bold;
+	text-align: left;
+	cursor: pointer;
+	text-decoration: underline;
+	text-underline-offset: .2em;
+}
+
+.author-link:disabled {
+	color: var(--gray);
+	cursor: default;
+	text-decoration: none;
+}
+
+.view-subheading {
+	margin: .5rem 0 .35rem;
+	color: var(--gold);
+	font-size: .9rem;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+}
+
+.view-intro {
+	margin: .5rem 0 1rem;
+	padding: .75rem 1rem;
+	border-left: 4px solid var(--bluey);
+	background: rgba(137, 153, 255, .07);
+	line-height: 1.6;
+	overflow-wrap: anywhere;
+}
+
+.tag-list,
+.channel-list,
+.user-similar-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: .5rem;
+}
+
+.tag-button {
+	width: 100%;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: .75rem;
+	min-height: 2.5rem;
+	padding: .5rem 1rem;
+	border: 0;
+	border-left: 4px solid var(--bluey);
+	border-radius: 0 100vmax 100vmax 0;
+	background: rgba(137, 153, 255, .1);
+	color: var(--almond-creme);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.tag-button:hover {
+	background: rgba(137, 153, 255, .2);
+}
+
+.tag-name {
+	font-weight: bold;
+}
+
+.tag-count,
+.tag-official {
+	color: var(--gray);
+	font-size: .8rem;
+}
+
+.tag-official {
+	padding: .1rem .6rem;
+	border-radius: 100vmax;
+	background: rgba(255, 170, 0, .14);
+	color: var(--gold);
+	font-weight: bold;
+}
+
+.channel-card {
+	display: flex;
+	flex-direction: column;
+	gap: .2rem;
+}
+
+.channel-name,
+.profile-name,
+.user-similar-name {
+	display: block;
+	font-weight: bold;
+	color: var(--butterscotch);
+}
+
+.channel-meta,
+.user-similar-intro {
+	display: block;
+	color: var(--gray);
+	font-size: .85rem;
+}
+
+.channel-collaborators {
+	margin: .75rem 0 1rem;
+	padding: .6rem .9rem;
+	border-left: 4px solid var(--gold);
+	background: rgba(255, 170, 0, .08);
+}
+
+.channel-collaborators ul {
+	margin: .25rem 0 0;
+	padding-left: 1.25rem;
+	color: var(--almond-creme);
+}
+
+.profile-card {
+	margin: .5rem 0 1rem;
+	padding: .9rem 1.1rem;
+	border-left: 4px solid var(--butterscotch);
+	background: rgba(249, 153, 102, .08);
+}
+
+.profile-name {
+	margin: 0 0 .35rem;
+	font-size: 1.2rem;
+}
+
+.profile-stats {
+	margin: 0 0 .5rem;
+	color: var(--gray);
+	font-size: .85rem;
+}
+
+.profile-intro {
+	line-height: 1.65;
+	overflow-wrap: anywhere;
+}
+
+.profile-link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.25rem;
+	margin-top: .75rem;
+	padding: .4rem 1.25rem;
+	border-radius: 100vmax;
+	background: var(--butterscotch);
+	color: #000;
+	font-weight: bold;
+	text-decoration: none;
+}
+
+.profile-link:hover {
+	filter: brightness(115%);
+}
+
+.comment-main {
+	margin-bottom: 1rem;
+	padding: .75rem 1rem;
+	border-left: 4px solid var(--butterscotch);
+	background: rgba(249, 153, 102, .09);
+}
+
+.comment-main-heading {
+	margin: 0 0 .5rem;
+	color: var(--butterscotch);
+	font-size: .9rem;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+}
+
+.comment-main .comment-item {
+	background: transparent;
+	border-left: 0;
+	padding: 0;
+}
+
+@media (max-width: 480px) {
+	.reader-view-nav button {
+		flex: 1 1 45%;
+	}
+}
+
+/* ==========================================================================
+   Task 11: responsive layout, keyboard focus and official component adapters
+   --------------------------------------------------------------------------
+   These rules are project additions on top of LCARS 24.2. They do not replace
+   the upstream theme; they fix frame shrink, narrow-viewport navigation and
+   content wrapping, and provide compact variants of official components.
+   ========================================================================== */
+
+/* An element with [hidden] must stay hidden even where a class sets display. */
+[hidden] {
+	display: none !important;
+}
+
+/* Flex items default to min-width:auto, which is their min-content width. The
+   reader/banner content could therefore push the whole frame wider than the
+   viewport, clipping the right-hand navigation at 360-414px. */
+#column-3,
+.wrap,
+.right-frame-top,
+.right-frame,
+main {
+	min-width: 0;
+}
+
+.wrap {
+	width: 100%;
+}
+
+/* Long unbroken tokens (URLs, keys, Latin titles) must wrap instead of
+   widening a flex/grid column. CJK already wraps between characters. */
+.novel-state-message,
+.novel-state-actions,
+.inline-validation,
+.page-notice,
+.result-status,
+.list-note,
+.sort-note,
+.view-intro,
+.profile-intro,
+.comment-content,
+.novel-title,
+.section-title,
+.novel-topic-title,
+.hot-title,
+.rc-title,
+.author-name,
+.fixed-endpoint,
+.field-hint,
+.auth-notice,
+.welcome-description,
+.feature-description,
+.about-section,
+.about-highlight {
+	overflow-wrap: anywhere;
+}
+
+.novel-state-actions,
+.novel-state-action {
+	max-width: 100%;
+}
+
+/* The reader's article body indents every paragraph; state blocks are not
+   prose and the 2rem indent pushed their action pill past the card edge. */
+.novel-body .novel-state p,
+.novel-state p {
+	text-indent: 0;
+}
+
+.novel-state-action {
+	white-space: normal;
+}
+
+/* The reader page removed the input outline; restore a visible keyboard ring. */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.search-input:focus-visible,
+.sort-select:focus-visible {
+	outline: 3px solid var(--accent-color) !important;
+	outline-offset: 2px !important;
+}
+
+/* Official 24.2 text bar, compact variant for in-page section headings. */
+.lcars-text-bar-compact {
+	height: auto;
+	min-height: 2.1rem;
+	margin: 1.5rem 0 .9rem;
+	border-left-width: 1rem;
+	border-right-width: 1rem;
+}
+
+.lcars-text-bar-compact::before,
+.lcars-text-bar-compact::after {
+	width: .5rem;
+	height: 100%;
+}
+
+.lcars-text-bar-compact > h2,
+.lcars-text-bar-compact > h3,
+.lcars-text-bar-compact > h4,
+.lcars-text-bar-compact > span {
+	display: flex;
+	align-items: center;
+	height: auto;
+	min-height: 2.1rem;
+	max-width: 100%;
+	margin: 0;
+	padding: .2rem .75rem;
+	border-top: 1px solid black;
+	font-size: 1.05rem;
+	line-height: 1.25;
+	background-color: black;
+	z-index: 1;
+}
+
+.lcars-text-bar-compact .section-title {
+	margin: 0;
+	padding: 0;
+	border-bottom: 0;
+	color: var(--golden-orange);
+}
+
+/* Official .buttons gives every button the 200x74 nav geometry. That is wrong
+   for chapter navigation, where the label is a whole chapter title: a long title
+   rendered as a flex column escaped the fixed-height box and overlapped the next
+   button. Keep the official buttons/justify-* layout but restore intrinsic,
+   wrapping chapter-button geometry. */
+.chapter-navigation.buttons .chapter-btn {
+	display: inline-flex;
+	flex-direction: row;
+	justify-content: center;
+	align-items: center;
+	flex: 0 1 auto;
+	width: auto;
+	height: auto;
+	min-height: 2.75rem;
+	max-width: 100%;
+	padding: .75rem 1.25rem;
+	border: 0;
+	border-radius: 15px;
+	background: var(--butterscotch);
+	color: #000;
+	font-weight: bold;
+	cursor: pointer;
+	line-height: 1.3;
+	text-align: center;
+	text-transform: none;
+	overflow-wrap: anywhere;
+	white-space: normal;
+}
+
+.chapter-navigation.buttons .chapter-btn:disabled {
+	background: #666;
+	cursor: not-allowed;
+	filter: none;
+	transform: none;
+}
+
+@media (max-width: 480px) {
+	.chapter-navigation.buttons .chapter-btn {
+		width: 100%;
+		flex: 1 1 100%;
+	}
+}
+
+/* Reader refresh controls sit on their own quiet row. */
+.view-refresh-row {
+	display: flex;
+	justify-content: flex-end;
+	margin: .5rem 0 .75rem;
+}
+
+/* The upstream data cascade height assumes nine rows. Our reader columns have
+   up to sixteen rows, so a fixed nine-row height silently clipped API/AUTH and
+   device readouts. Let the wrapper grow to the actual row count. */
+.data-cascade-wrapper {
+	height: auto;
+}
+
+/* Keep the home feature grid from demanding a 250px column inside a narrower
+   phone content area (the fixed minmax widened the layout). */
+.welcome-features {
+	grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+}
+
+/* Status list inside the home card, using the official lcars-list component. */
+.status-info .lcars-list {
+	margin: .5rem 0 .75rem;
+}
+
+.status-info .lcars-list li {
+	color: var(--violet-creme);
+	font-size: .95rem;
+}
+
+/* Between 1501px and 1680px the upstream theme slides the two decorative
+   side columns completely off-screen with negative margins, but their buttons
+   stay in the tab order. Hide them from focus/AT as well as from sight. */
+@media (min-width: 1501px) and (max-width: 1680px) {
+	#column-1,
+	#column-2 {
+		visibility: hidden;
+	}
+}
+
+/* Two-column official navigation on phones. The upstream percentage width is
+   calculated from a nav that already includes its own gaps; at 360px that
+   overflows by a few pixels even after the frame can shrink. */
+@media (max-width: 600px) {
+	nav {
+		width: 100%;
+		max-width: 100%;
+		padding-left: 0;
+		column-gap: .4rem;
+	}
+
+	nav a,
+	nav button {
+		width: calc(50% - .4rem);
+		max-width: calc(50% - .4rem);
+		min-width: 0;
+		padding-inline: .75rem;
+	}
+}

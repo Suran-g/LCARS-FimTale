@@ -3,6 +3,8 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://fimtale.com; img-src 'self' https:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
+	<meta name="referrer" content="no-referrer">
 	<title>API Configuration</title>
 	<link rel="stylesheet" type="text/css" href="assets/classic.css">
 	<style>
@@ -21,14 +23,22 @@
 		.form-group { margin-bottom: 1rem; }
 		label { display: block; color: #f80; font-weight: bold; margin-bottom: 0.5rem; }
 		input { width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.5); border: 2px solid #c9f; color: #f5f6fa; border-radius: 8px; }
-		button { padding: 0.75rem 2rem; border-radius: 20px; font-weight: bold; margin-right: 1rem; cursor: pointer; }
+		.form-container button { padding: 0.75rem 2rem; border-radius: 20px; font-weight: bold; margin-right: 1rem; cursor: pointer; }
 		.submit-btn { background: #993; color: black; }
 		.cancel-btn { background: #c44; color: black; }
 		.test-btn { background: #89f; color: black; }
 		.status-panel { margin-top: 2rem; padding: 1rem; background: rgba(201,153,255,0.1); border-left: 4px solid #c9f; }
 		.field-hint { color: #99a; font-size: 0.85rem; margin: 0.4rem 0 0; }
+		a { color: #89f; }
+		select { width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.5); border: 2px solid #c9f; color: #f5f6fa; border-radius: 8px; }
+		.remember-row { display: flex; align-items: flex-start; gap: 0.5rem; color: #f5f6fa; font-weight: normal; }
+		.remember-row input[type="checkbox"] { width: auto; margin-top: 0.3rem; flex: 0 0 auto; }
+		.fixed-endpoint { margin: 0.25rem 0 0; padding: 0.6rem 0.75rem; background: rgba(0,0,0,0.5); border: 2px solid #668; border-radius: 8px; color: #c9f; font-family: monospace; }
+		.auth-notice { margin: 1rem 0; padding: 0.75rem 1rem; background: rgba(249,153,102,0.12); border-left: 4px solid #f96; color: #f96; }
+		.clear-btn { background: #c44; color: black; }
 		
 		@media (max-width: 750px) {
+			.form-container { padding: 1rem; margin: 1rem 0; }
 			.data-cascade-wrapper {
 				transform: scale(0.85);
 				transform-origin: top left;
@@ -96,18 +106,18 @@
 				</div>
 			</div>
 			<div class="pillbox">
-				<button onclick="window.location.href='classic-standard.html'" class="pill">HOME</button>
-				<button onclick="window.location.href='novel-reader.html'" class="pill">READER</button>
-				<button onclick="clearAPIKey()" class="pill">CLEAR</button>
-				<button onclick="testAPIConnection()" class="pill">TEST</button>
+				<button data-href="classic-standard.html" class="pill">HOME</button>
+				<button data-href="novel-reader.html" class="pill">READER</button>
+				<button data-config-action="clear" class="pill">CLEAR</button>
+				<button data-config-action="test" class="pill">TEST</button>
 			</div>
 		</section>
 		
 		<section id="column-2">
 			<div class="panel-11"> API KEY </div>		
-			<button onclick="window.location.href='classic-standard.html'" class="sidebar-button button-almond-creme">HOME</button>
-			<button onclick="window.location.href='novel-reader.html'" class="sidebar-button button-butterscotch">READER</button>
-			<button onclick="testAPIConnection()" class="sidebar-button button-african-violet">TEST</button>
+			<button data-href="classic-standard.html" class="sidebar-button button-almond-creme">HOME</button>
+			<button data-href="novel-reader.html" class="sidebar-button button-butterscotch">READER</button>
+			<button data-config-action="test" class="sidebar-button button-african-violet">TEST</button>
 			<div class="panel-12"> CONFIG </div>
 			<div class="panel-13">SECURE</div>
 			<div class="panel-14">LOCAL</div>
@@ -117,7 +127,7 @@
 		<section id="column-3">
 			<div class="wrap">
 				<div class="left-frame-top">
-					<button onclick="window.location.href='classic-standard.html'" class="panel-1-button">API KEY</button>
+					<button data-href="classic-standard.html" class="panel-1-button">API KEY</button>
 					<div class="panel-2">02<span class="hop">-CONFIG</span></div>
 				</div>
 				<div class="right-frame-top">
@@ -155,10 +165,10 @@
 						</div>
 					</div>
 					<nav> 
-						<button onclick="window.location.href='classic-standard.html'">HOME</button>
-						<button onclick="window.location.href='novel-reader.html'">READER</button>
-						<button onclick="clearAPIKey()">CLEAR</button>
-						<button onclick="testAPIConnection()">TEST</button>
+						<button data-href="classic-standard.html">HOME</button>
+						<button data-href="novel-reader.html">READER</button>
+						<button data-config-action="clear">CLEAR</button>
+						<button data-config-action="test">TEST</button>
 					</nav>
 				</div>
 					<div class="bar-panel first-bar-panel">
@@ -173,12 +183,12 @@
 			
 			<div class="wrap" id="gap">
 				<div class="left-frame">
-					<button onclick="topFunction()" id="topBtn"><span class="hop">screen</span> top</button>
+					<button data-action="top" id="topBtn"><span class="hop">screen</span> top</button>
 					<div>
-						<div class="panel-3" onclick="window.location.href='classic-standard.html'">03<span class="hop">-HOME</span></div>
-						<div class="panel-4" onclick="window.location.href='novel-reader.html'">04<span class="hop">-READER</span></div>
-						<div class="panel-5" onclick="window.location.href='about.html'">05<span class="hop">-ABOUT</span></div>
-						<div class="panel-6" onclick="testAPIConnection()">06<span class="hop">-TEST</span></div>
+						<div class="panel-3" data-href="classic-standard.html">03<span class="hop">-HOME</span></div>
+						<div class="panel-4" data-href="novel-reader.html">04<span class="hop">-READER</span></div>
+						<div class="panel-5" data-href="about.html">05<span class="hop">-ABOUT</span></div>
+						<div class="panel-6" data-config-action="test">06<span class="hop">-TEST</span></div>
 					</div>
 				</div>
 				
@@ -194,6 +204,8 @@
 					<main>
 						<h1 class="font-gold">API KEY CONFIGURATION</h1>
 						<h2>API密钥配置</h2>
+
+						<p class="auth-notice" id="auth-notice" hidden></p>
 						
 						<div class="form-container">
 							<div class="form-group">
@@ -209,24 +221,47 @@
 								<p class="field-hint" id="apiPassHint">与 APIKey 配对的 12 位十六进制字符串。</p>
 							</div>
 							<div class="form-group">
-								<label for="apiEndpoint">API Endpoint</label>
-								<input type="text" id="apiEndpoint" name="apiEndpoint" value="https://fimtale.com/api/v1">
-								<p class="field-hint">留空则按当前访问来源自动选择（本地开发用 /api，静态站点直连 fimtale.com）。</p>
+								<label>API Endpoint（固定）</label>
+								<p class="fixed-endpoint" id="fixedEndpoint">https://fimtale.com/api/v1</p>
+								<p class="field-hint">生产端点固定为 FimTale，不再支持自定义端点或镜像；旧的自定义端点会被删除。</p>
 							</div>
-							<button class="submit-btn" onclick="saveAPIKey()">保存配置</button>
-							<button class="cancel-btn" onclick="window.location.href='classic-standard.html'">取消</button>
-							<button class="test-btn" onclick="testAPIConnection()">测试连接</button>
+							<div class="form-group">
+								<label for="authMode">首页请求模式</label>
+								<select id="authMode" name="authMode">
+									<option value="post">POST（首页：凭据放入请求体）</option>
+									<option value="get">GET（首页：官方兼容模式）</option>
+								</select>
+								<p class="field-hint" id="authModeHint">此设置只决定首页 `/` 的读取方式：首页可 POST 或 GET。经真实契约验证的作品（/t/{id}）与作品列表（/topics）读取固定使用 GET，APIKey / APIPass 会出现在请求 URL 中；该风险无法由前端消除。其余尚未验证方法的读取端点也保守使用 GET。</p>
+								<p class="field-hint">POST 仅用于首页：使用 application/x-www-form-urlencoded 简单请求，把 APIKey / APIPass 与参数放进请求体，URL 不包含凭据。“已验证”只代表这一次请求成功，不代表所有读取都使用 POST。</p>
+								<p class="field-hint" id="authModeRisk" hidden>当前首页为 GET 模式：APIKey / APIPass 会放进请求 URL，可能出现在浏览器历史、服务器日志或 Referer 中；该风险无法由前端消除。</p>
+							</div>
+							<div class="form-group">
+								<label class="remember-row" for="rememberCredentials">
+									<input type="checkbox" id="rememberCredentials" name="rememberCredentials">
+									<span>记住密钥（保存到此浏览器的 localStorage）</span>
+								</label>
+								<p class="field-hint">默认仅当前标签页会话。勾选后同源脚本或 XSS 可以读取此存储；公共设备请勿勾选。</p>
+							</div>
+							<p class="field-hint">在 FimTale <a href="https://fimtale.com/settings" target="_blank" rel="noopener noreferrer">设置页</a>申请 APIPermission 后生成一对密钥；每个账号最多 3 对 APIKey / APIPass。</p>
+							<button class="submit-btn" data-config-action="save">保存配置</button>
+							<button class="cancel-btn" data-href="classic-standard.html">取消</button>
+							<button class="test-btn" data-config-action="test">测试连接</button>
+							<button class="clear-btn" data-config-action="clear">清除配置</button>
 						</div>
 						
 						<div class="status-panel">
 							<h3>当前状态</h3>
 							<p><strong>API Key:</strong> <span id="currentKey">未配置</span></p>
-							<p><strong>API Pass:</strong> <span id="currentPass">未配置</span></p>
-							<p><strong>连接:</strong> <span id="connectionStatus">未测试</span></p>
+							<p><strong>API Pass:</strong> <span id="currentPass">未配置</span>（不会回填明文）</p>
+							<p><strong>存储:</strong> <span id="storageState">未保存</span></p>
+							<p><strong>认证:</strong> <span id="connectionStatus">未配置</span></p>
 						</div>
 					</main>
 
-					<footer data-lcars-footer></footer>
+					<footer class="site-attribution">
+						Content &copy; 2024 LCARS Novel Reader<br>
+						LCARS Inspired Website Template by <a href="https://www.thelcars.com" target="_blank" rel="noopener noreferrer">www.TheLCARS.com</a>, with modifications.
+					</footer>
 				</div>
 			</div>
 		</section>
@@ -235,186 +270,10 @@
 	<script type="text/javascript" src="assets/lcars.js"></script>
 	<script type="text/javascript" src="assets/lcars-ui.js"></script>
 	<script type="text/javascript" src="assets/lcars-responsive.js"></script>
+	<script type="text/javascript" src="assets/novel-security.js"></script>
+	<script type="text/javascript" src="assets/novel-store.js"></script>
 	<script type="text/javascript" src="assets/novel-api.js"></script>
-	<script>
-		/**
-		 * Load the stored credentials into the form.
-		 */
-		function loadStoredCredentials() {
-			var creds = NovelAPI.getStoredCredentials();
-
-			var keyInput = document.getElementById('apiKey');
-			var passInput = document.getElementById('apiPass');
-			var endpointInput = document.getElementById('apiEndpoint');
-
-			if (creds.apiKey && keyInput) {
-				keyInput.value = creds.apiKey;
-				document.getElementById('currentKey').textContent = '已配置';
-			}
-			if (creds.apiPass && passInput) {
-				passInput.value = creds.apiPass;
-				document.getElementById('currentPass').textContent = '已配置';
-			}
-			if (endpointInput) {
-				endpointInput.value = NovelAPI.getAPIEndpoint();
-			}
-		}
-
-		function setStatus(message, color) {
-			var el = document.getElementById('connectionStatus');
-			if (!el) { return; }
-			el.textContent = message;
-			el.style.color = color || '';
-		}
-
-		function setFieldHint(id, message, isError) {
-			var el = document.getElementById(id);
-			if (!el) { return; }
-			el.textContent = message || '';
-			el.style.color = isError ? '#c66' : '#99a';
-		}
-
-		/**
-		 * Live feedback against the documented credential shapes:
-		 * APIKey is 8 lowercase hex chars, APIPass is 12.
-		 * Catching a typo here is far cheaper than a 403 round-trip.
-		 */
-		function validateForm() {
-			var keyInput = document.getElementById('apiKey');
-			var passInput = document.getElementById('apiPass');
-			if (!keyInput || !passInput) { return { ok: false, problems: [] }; }
-
-			var result = NovelAPI.validateCredentials(keyInput.value, passInput.value);
-
-			var keyOk = NovelAPI.API_KEY_PATTERN.test(keyInput.value.trim().toLowerCase());
-			var passOk = NovelAPI.API_PASS_PATTERN.test(passInput.value.trim().toLowerCase());
-
-			if (keyInput.value.trim() && !keyOk) {
-				setFieldHint('apiKeyHint', '格式应为 8 位小写十六进制（0-9a-f），当前 ' +
-					keyInput.value.trim().length + ' 位。', true);
-			} else {
-				setFieldHint('apiKeyHint', 'FimTale 设置页生成的 8 位十六进制字符串。', false);
-			}
-
-			if (passInput.value.trim() && !passOk) {
-				setFieldHint('apiPassHint', '格式应为 12 位小写十六进制（0-9a-f），当前 ' +
-					passInput.value.trim().length + ' 位。', true);
-			} else {
-				setFieldHint('apiPassHint', '与 APIKey 配对的 12 位十六进制字符串。', false);
-			}
-
-			return result;
-		}
-
-		function saveAPIKey() {
-			var keyInput = document.getElementById('apiKey');
-			var passInput = document.getElementById('apiPass');
-			var endpointInput = document.getElementById('apiEndpoint');
-
-			var apiKey = keyInput ? keyInput.value.trim() : '';
-			var apiPass = passInput ? passInput.value.trim() : '';
-			var endpoint = endpointInput ? endpointInput.value.trim() : '';
-
-			if (!apiKey) { alert('请输入 API Key'); if (keyInput) { keyInput.focus(); } return; }
-			if (!apiPass) { alert('请输入 API Pass'); if (passInput) { passInput.focus(); } return; }
-
-			// The API rejects malformed keys with a bare 403, so validate first and
-			// say exactly what is wrong.
-			var shape = NovelAPI.validateCredentials(apiKey, apiPass);
-			if (!shape.ok) {
-				validateForm();
-				alert('凭据格式不正确：\n\n' + shape.problems.join('\n') +
-					'\n\n请到 FimTale 设置页复制完整的 APIKey 与 APIPass。');
-				return;
-			}
-
-			if (!NovelAPI.saveCredentials(apiKey, apiPass, endpoint)) {
-				// localStorage throws in some privacy modes / sandboxed frames.
-				alert('无法保存：浏览器拒绝了本地存储。请检查是否处于隐私模式或禁用了 Cookie。');
-				return;
-			}
-
-			document.getElementById('currentKey').textContent = '已配置';
-			document.getElementById('currentPass').textContent = '已配置';
-			alert('API 配置保存成功');
-		}
-
-		function clearAPIKey() {
-			NovelAPI.clearCredentials();
-
-			var keyInput = document.getElementById('apiKey');
-			var passInput = document.getElementById('apiPass');
-			if (keyInput) { keyInput.value = ''; }
-			if (passInput) { passInput.value = ''; }
-
-			document.getElementById('currentKey').textContent = '未配置';
-			document.getElementById('currentPass').textContent = '未配置';
-			setStatus('未测试');
-			validateForm();
-			alert('API 配置已清除');
-		}
-
-		/**
-		 * Test the connection and report the outcome.
-		 *
-		 * The credential values are never echoed back: a full request URL contains
-		 * the API pass, and this function used to print it into an alert() and the
-		 * browser console.
-		 */
-		async function testAPIConnection() {
-			var keyInput = document.getElementById('apiKey');
-			var passInput = document.getElementById('apiPass');
-			var endpointInput = document.getElementById('apiEndpoint');
-
-			var apiKey = keyInput ? keyInput.value.trim() : '';
-			var apiPass = passInput ? passInput.value.trim() : '';
-
-			if (apiKey && apiPass) {
-				NovelAPI.saveCredentials(apiKey, apiPass,
-					endpointInput ? endpointInput.value.trim() : '');
-			}
-
-			if (!NovelAPI.hasCredentials()) {
-				setStatus('未配置', '#c66');
-				alert('请先配置 API Key 和 API Pass');
-				return;
-			}
-
-			setStatus('测试中…', '#f96');
-
-			var result = await NovelAPI.testConnection();
-
-			if (result.success) {
-				setStatus('已连接', '#6c6');
-				var s = result.summary || {};
-				var lines = [
-					'API 连接测试成功',
-					'',
-					'端点: ' + NovelAPI.getAPIEndpoint(),
-					'探测作品 ID: ' + result.probeId,
-					'返回作品: ' + (s.title ? '《' + s.title + '》' : '(无标题)'),
-					'作者: ' + (s.author || '(未知)'),
-					'目录条目: ' + (typeof s.menuLength === 'number' ? s.menuLength : '—'),
-					'API 身份: ' + (s.user || '(guest)')
-				];
-				alert(lines.join('\n'));
-			} else {
-				setStatus('连接失败', '#c66');
-				alert('API 连接测试失败\n\n' + result.error);
-			}
-		}
-
-		document.addEventListener('DOMContentLoaded', function () {
-			loadStoredCredentials();
-
-			// Live format feedback while typing.
-			['apiKey', 'apiPass'].forEach(function (id) {
-				var input = document.getElementById(id);
-				if (input) { input.addEventListener('input', validateForm); }
-			});
-			validateForm();
-		});
-	</script>
+	<script type="text/javascript" src="assets/page-api-config.js"></script>
 	
 	<div class="headtrim"> </div>
 	<div class="baseboard"> </div>

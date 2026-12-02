@@ -5,6 +5,8 @@
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 	<title>LCARS-FimTale Reader</title>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://fimtale.com; img-src 'self' https:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
+	<meta name="referrer" content="no-referrer">
 	<meta name="format-detection" content="telephone=no">
 	<link rel="stylesheet" type="text/css" href="assets/classic.css">
 	<style>
@@ -242,25 +244,6 @@
 			color: #c66;
 		}
 
-		/* Banner shown above the chapter when the reader is displaying placeholder
-		   data or an error. Created by the page's own showNotice() helper. */
-		.data-notice {
-			padding: 0.75rem 1rem;
-			margin: 0 0 1.5rem;
-			border-left: 4px solid #f96;
-			background: rgba(249, 153, 102, 0.12);
-			color: #f96;
-			font-weight: bold;
-			text-transform: uppercase;
-			letter-spacing: 0.05em;
-		}
-
-		.data-notice-error {
-			border-left-color: #c66;
-			background: rgba(204, 102, 102, 0.12);
-			color: #c66;
-		}
-
 		.author-line {
 			color: #f96;
 			font-weight: bold;
@@ -303,12 +286,6 @@
 			padding-left: 1.25rem;
 			color: #fba;
 		}
-
-		.pagination-note {
-			color: #99a;
-			font-size: 0.85rem;
-			margin-top: 0.75rem;
-		}
 		
 		.source-indicator {
 			font-size: 0.85rem;
@@ -322,12 +299,6 @@
 			background: rgba(102, 204, 102, 0.2);
 			color: #6c6;
 		}
-		
-		.source-mock {
-			background: rgba(204, 102, 102, 0.2);
-			color: #c66;
-		}
-		
 	.menu-item {
 		display: flex;
 		justify-content: space-between;
@@ -457,46 +428,6 @@
 	.search-results {
 		min-height: 200px;
 	}
-	
-	.search-result-item {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		padding: 0.75rem 1rem;
-		margin-bottom: 0.5rem;
-		background: rgba(137, 153, 255, 0.1);
-		border-left: 4px solid #89f;
-		cursor: pointer;
-		transition: all 0.3s ease;
-	}
-	
-	.search-result-item:hover {
-		background: rgba(137, 153, 255, 0.2);
-		border-left-color: #f96;
-	}
-	
-	.search-result-title {
-		font-weight: bold;
-		font-size: 1.1rem;
-	}
-	
-	.search-result-meta {
-		font-size: 0.85rem;
-		margin-top: 0.25rem;
-	}
-	
-	.search-result-score {
-		font-weight: bold;
-		min-width: 60px;
-		text-align: right;
-	}
-	
-	.search-placeholder {
-		text-align: center;
-		padding: 3rem 1rem;
-		color: #668;
-	}
-	
 	@media (max-width: 750px) {
  		.novel-title {
  			font-size: 1.5rem;
@@ -568,6 +499,9 @@
 			width: 100%;
 		}
 	}
+		.status-hint { color: #99a; font-size: 0.8rem; margin: 0.5rem 0 0; }
+		.status-hint a { color: #89f; }
+		.auth-notice { margin: 0.5rem 0 0; padding: 0.5rem 0.75rem; background: rgba(249,153,102,0.12); border-left: 4px solid #f96; color: #f96; font-size: 0.8rem; }
 	</style>
 </head>
 <body>
@@ -595,26 +529,28 @@
 				</div>
 			</div>
 			<div class="pillbox">
-				<button onclick="playSoundAndRedirect('audio1', 'classic-standard.html')" class="pill">HOME</button>
-				<button onclick="playSoundAndRedirect('audio1', 'novel-reader.html')" class="pill">READER</button>
-				<button onclick="playSoundAndRedirect('audio1', 'api-config.html')" class="pill">API</button>
-				<button onclick="playSoundAndRedirect('audio1', 'about.html')" class="pill">HELP</button>
+				<button data-sound="audio1" data-href="classic-standard.html" class="pill">HOME</button>
+				<button data-sound="audio1" data-reader-action="home" class="pill">READER</button>
+				<button data-sound="audio1" data-href="api-config.html" class="pill">API</button>
+				<button data-sound="audio1" data-href="about.html" class="pill">HELP</button>
 			</div>
 			<div class="lcars-list-2 uppercase">
 				<ul>
-					<li id="sys-status">System: Online</li>
-					<li id="api-status-text">API: Not Config</li>
+					<li id="sys-status">System: Limited</li>
+					<li id="api-status-text">API: Unconfigured</li>
 					<li>Mode: Read</li>
-					<li class="bullet-almond-creme font-almond-creme" id="user-text">User: Guest</li>
+					<li class="bullet-almond-creme font-almond-creme" id="user-text">User: Not Configured</li>
 				</ul>
+				<p class="status-hint">在 <a href="https://fimtale.com/settings" target="_blank" rel="noopener noreferrer">FimTale 设置页</a>申请 APIPermission 后生成密钥；每个账号最多 3 对 APIKey / APIPass。</p>
+				<p class="auth-notice" id="auth-notice" hidden></p>
 			</div>
 		</section>
 		
 		<section id="column-2">
 			<div class="panel-11"> NOVEL </div>		
-			<button onclick="playSoundAndRedirect('audio2', 'classic-standard.html')" class="sidebar-button button-almond-creme">HOME</button>
-			<button onclick="playSoundAndRedirect('audio2', 'novel-reader.html')" class="sidebar-button button-butterscotch">READER</button>
-			<button onclick="playSoundAndRedirect('audio2', 'api-config.html')" class="sidebar-button button-african-violet">API KEY</button>
+			<button data-sound="audio2" data-href="classic-standard.html" class="sidebar-button button-almond-creme">HOME</button>
+			<button data-sound="audio2" data-reader-action="home" class="sidebar-button button-butterscotch">READER</button>
+			<button data-sound="audio2" data-href="api-config.html" class="sidebar-button button-african-violet">API KEY</button>
 			<div class="panel-12"> READER </div>
 			<div class="panel-13">ACTIVE</div>
 			<div class="panel-14">LOCAL</div>
@@ -624,7 +560,7 @@
 		<section id="column-3">
 			<div class="wrap">
 				<div class="left-frame-top">
-					<button onclick="playSoundAndRedirect('audio1', 'classic-standard.html')" class="panel-1-button">HOME</button>
+					<button data-sound="audio1" data-href="classic-standard.html" class="panel-1-button">HOME</button>
 					<div class="panel-2">03<span class="hop">-READER</span></div>
 				</div>
 				<div class="right-frame-top">
@@ -643,6 +579,7 @@
 							<div class="dc-row-2">DATE</div>
 							<div class="dc-row-3">NET</div>
 							<div class="dc-row-4">API</div>
+							<div class="dc-row-4">AUTH</div>
 							<div class="dc-row-5">DEV</div>
 							<div class="dc-row-1">LAT</div>
 							<div class="dc-row-2">CPU</div>
@@ -652,7 +589,7 @@
 						</div>
 						<div class="dc-spacer"></div>
 						<div class="data-column">
-							<div class="dc-row-1" id="dc-sys">ONLINE</div>
+							<div class="dc-row-1" id="dc-sys">LIMITED</div>
 							<div class="dc-row-1" id="dc-mode">READ</div>
 							<div class="dc-row-2" id="dc-chap">00</div>
 							<div class="dc-row-3" id="dc-page">000</div>
@@ -662,7 +599,8 @@
 							<div class="dc-row-1" id="dc-time">--:--:--</div>
 							<div class="dc-row-2" id="dc-date">----/--/--</div>
 							<div class="dc-row-3" id="dc-net">---</div>
-							<div class="dc-row-4" id="dc-api">---</div>
+							<div class="dc-row-4" id="dc-api">NONE</div>
+							<div class="dc-row-4" id="dc-auth">NONE</div>
 							<div class="dc-row-5" id="dc-dev">---</div>
 							<div class="dc-row-1" id="dc-lat">---</div>
 							<div class="dc-row-2" id="dc-cpu">---</div>
@@ -672,12 +610,12 @@
 						</div>
 					</div>				
 						<nav> 
-							<button onclick="playSoundAndRedirect('audio1', 'classic-standard.html')">HOME</button>
-							<button onclick="loadNovelList(); playSound('audio1')">LIST</button>
-							<button onclick="loadSearchPage(); playSound('audio1')">SEARCH[INOP]</button>
-							<button onclick="loadHotNovels(); playSound('audio1')">HOT</button>
-							<button onclick="loadLatestUpdates(); playSound('audio1')">LATEST</button>
-							<button onclick="playSoundAndRedirect('audio1', 'api-config.html')">API</button>
+							<button data-sound="audio1" data-href="classic-standard.html">HOME</button>
+							<button data-reader-action="list" data-sound="audio1">LIST</button>
+							<button data-reader-action="search-page" data-sound="audio1">SEARCH</button>
+							<button data-reader-action="hot" data-sound="audio1">HOT</button>
+							<button data-reader-action="latest" data-sound="audio1">LATEST</button>
+							<button data-sound="audio1" data-href="api-config.html">API</button>
 						</nav>
 					</div>
 					<div class="bar-panel first-bar-panel">
@@ -692,18 +630,18 @@
 			
 			<div class="wrap" id="gap">
 				<div class="left-frame">
-					<button onclick="topFunction(); playSound('audio3')" id="topBtn"><span class="hop">screen</span> top</button>
+					<button data-action="top" data-sound="audio3" id="topBtn"><span class="hop">screen</span> top</button>
 					<div>
-						<div class="panel-3" onclick="playSoundAndRedirect('audio2', 'classic-standard.html')">01<span class="hop">-HOME</span></div>
-						<div class="panel-4" onclick="playSoundAndRedirect('audio2', 'novel-reader.html')">02<span class="hop">-READER</span></div>
-						<div class="panel-5" onclick="playSoundAndRedirect('audio2', 'api-config.html')">03<span class="hop">-API KEY</span></div>
-						<div class="panel-6" onclick="playSoundAndRedirect('audio2', 'about.html')">04<span class="hop">-HELP</span></div>
-						<div class="panel-7" onclick="playSoundAndRedirect('audio2', 'about.html')">05<span class="hop">-ABOUT</span></div>
+						<div class="panel-3" data-sound="audio2" data-href="classic-standard.html">01<span class="hop">-HOME</span></div>
+						<div class="panel-4" data-sound="audio2" data-reader-action="home">02<span class="hop">-READER</span></div>
+						<div class="panel-5" data-sound="audio2" data-href="api-config.html">03<span class="hop">-API KEY</span></div>
+						<div class="panel-6" data-sound="audio2" data-href="about.html">04<span class="hop">-HELP</span></div>
+						<div class="panel-7" data-sound="audio2" data-href="about.html">05<span class="hop">-ABOUT</span></div>
 					</div>
 					<div>
-						<div class="panel-8" onclick="playSoundAndRedirect('audio2', 'api-config.html')">06<span class="hop">-CONFIG</span></div>
-						<div class="panel-9" onclick="playSoundAndRedirect('audio2', 'about.html')">07<span class="hop">-EXIT</span></div>
-						<div class="panel-10" onclick="playSoundAndRedirect('audio2', 'about.html')">08<span class="hop">-STATUS</span></div>
+						<div class="panel-8" data-sound="audio2" data-href="api-config.html">06<span class="hop">-CONFIG</span></div>
+						<div class="panel-9" data-sound="audio2" data-href="about.html">07<span class="hop">-EXIT</span></div>
+						<div class="panel-10" data-sound="audio2" data-href="about.html">08<span class="hop">-STATUS</span></div>
 					</div>
 				</div>
 				
@@ -717,6 +655,12 @@
 					</div>
 					
 					<main class="reader-content">
+						<nav class="reader-view-nav" aria-label="账号与分类视图">
+							<button type="button" data-reader-action="favorites" data-sound="audio1">收藏</button>
+							<button type="button" data-reader-action="history" data-sound="audio1">历史</button>
+							<button type="button" data-reader-action="tags" data-sound="audio1">标签</button>
+							<button type="button" data-reader-action="channels" data-sound="audio1">频道</button>
+						</nav>
 						<div id="loading-indicator" style="display: none;" class="loading-indicator">
 							<h2 class="blink">LOADING NOVEL DATA...</h2>
 							<p>Fetching content from API...</p>
@@ -731,7 +675,7 @@
 								<div class="stat-box"><span class="label">Words</span><span id="novel-words" class="value">--</span></div>
 							<div class="stat-box"><span class="label">Views</span><span id="novel-views" class="value">--</span></div>
 							<div class="stat-box"><span class="label">Chapters</span><span id="novel-chapters" class="value">--</span></div>
-							<div class="stat-box score-box"><span class="label">Score</span><span id="novel-score" class="value">--</span></div>
+							<div class="stat-box score-box"><span class="label">LCARS Score</span><span id="novel-score" class="value">--</span></div>
 						</div>
 							
 							<div class="tags-section">
@@ -742,61 +686,123 @@
 							
 							<div id="novel-body" class="novel-body"></div>
 						
-						<div class="chapter-navigation">
-							<button id="prev-btn" class="chapter-btn" onclick="loadPrevChapter()">Previous</button>
-							<button class="chapter-btn" onclick="loadNovelList(); playSound('audio1')">Catalog</button>
-							<button id="next-btn" class="chapter-btn" onclick="loadNextChapter()">Next</button>
+						<div class="chapter-navigation buttons justify-space-between" role="group" aria-label="章节导航">
+							<button id="prev-btn" class="chapter-btn" data-reader-action="prev">Previous</button>
+							<button class="chapter-btn" data-reader-action="list" data-sound="audio1">Discover</button>
+							<button id="next-btn" class="chapter-btn" data-reader-action="next">Next</button>
+							<button id="comments-btn" class="chapter-btn" data-reader-action="comments" data-sound="audio1">评论</button>
 						</div>
-						
+
+						<p class="read-notice" id="chapter-nav-note" hidden></p>
+						<p class="read-notice" id="comments-entry-note" hidden></p>
+						<p class="progress-status" id="progress-status" role="status" aria-live="polite" hidden></p>
+
 						<div id="extra-info-section"></div>
 					</div>
 						
 						<div id="novel-list-section">
-							<h3 class="section-title">Novel Catalog</h3>
+							<div class="lcars-text-bar lcars-text-bar-compact"><h3 class="section-title" id="catalog-title">发现 / 作品列表</h3></div>
+							<form class="discovery-controls" id="discovery-form" role="search" novalidate>
+								<label class="control-label" for="discovery-input">关键词</label>
+								<input type="search" id="discovery-input" class="search-input" autocomplete="off" placeholder="留空浏览全部作品">
+								<label class="control-label" for="discovery-sortby">排序</label>
+								<select id="discovery-sortby" class="sort-select">
+									<option value="default">默认顺序</option>
+								</select>
+								<button type="submit" class="search-btn">SEARCH</button>
+								<button type="button" class="refresh-btn" id="catalog-refresh" hidden disabled>刷新</button>
+							</form>
+							<p class="inline-validation" id="discovery-validation" role="alert" hidden></p>
+							<p class="sort-note">关键词过滤已通过真实只读检查；排序字段仅确认被 FimTale 接受，具体排序方向由上游决定，本站未核对。本页条数不是全站总数。</p>
+							<p class="result-status" id="catalog-summary" aria-live="polite"></p>
 							<div id="catalog-list"></div>
+							<div id="catalog-pagination" class="pagination-host"></div>
+							<div id="catalog-progress" class="progress-host" hidden></div>
 						</div>
 						
 						<div id="hot-section" style="display: none;">
-							<h3 class="section-title">Hot Novels (Recent 7 Days)</h3>
+							<div class="lcars-text-bar lcars-text-bar-compact"><h3 class="section-title">近日热门（NewlyPostTopicArray）</h3></div>
+							<p class="view-refresh-row"><button type="button" class="refresh-btn" id="hot-refresh" hidden disabled>刷新</button></p>
+							<p class="list-note">按 FimTale 返回顺序显示；HOT 视图是首页快照，不提供已验证的翻页。</p>
+							<p class="page-notice" id="hot-page-notice" hidden></p>
 							<div id="hot-list"></div>
 						</div>
 						
 						<div id="latest-section" style="display: none;">
-							<h3 class="section-title">Latest Updates</h3>
+							<div class="lcars-text-bar lcars-text-bar-compact"><h3 class="section-title">最近更新（NewlyUpdateTopicArray）</h3></div>
+							<p class="view-refresh-row"><button type="button" class="refresh-btn" id="latest-refresh" hidden disabled>刷新</button></p>
+							<p class="list-note">按 FimTale 返回顺序显示；LATEST 视图是首页快照，不提供已验证的翻页。</p>
+							<p class="page-notice" id="latest-page-notice" hidden></p>
 							<div id="latest-list"></div>
 						</div>
 						
 						<div id="default-section" style="display: none;">
-							<!-- EditorRecommendTopicArray and AnnouncementArray from the home endpoint -->
-							<div id="default-recommend-section" style="display: none;">
-								<h3 class="section-title">编辑精选 (Editor's Choice)</h3>
-								<div id="default-recommend-list" class="recommend-strip"></div>
-							</div>
-							<div id="default-announce-section" style="display: none;">
-								<h3 class="section-title">公告 (Announcements)</h3>
-								<ul id="default-announce-list" class="announcement-list"></ul>
-							</div>
+							<div id="default-state"></div>
+							<p class="view-refresh-row"><button type="button" class="refresh-btn" id="home-refresh" hidden disabled>刷新</button></p>
+							<div id="home-progress" class="progress-host" hidden></div>
+							<div id="default-content">
+								<!-- EditorRecommendTopicArray and AnnouncementArray from the home endpoint -->
+								<div id="default-recommend-section" style="display: none;">
+									<div class="lcars-text-bar lcars-text-bar-compact"><h3 class="section-title">编辑精选 (Editor's Choice)</h3></div>
+									<div id="default-recommend-list" class="recommend-strip"></div>
+								</div>
+								<div id="default-announce-section" style="display: none;">
+									<div class="lcars-text-bar lcars-text-bar-compact"><h3 class="section-title">公告 (Announcements)</h3></div>
+									<ul id="default-announce-list" class="announcement-list"></ul>
+								</div>
 
-							<h3 class="section-title">近日热门 (Hot Novels)</h3>
-							<div id="default-hot-list"></div>
-							
-							<h3 class="section-title" style="margin-top: 2rem;">最近更新 (Latest Updates)</h3>
-							<div id="default-latest-list"></div>
+								<div class="lcars-text-bar lcars-text-bar-compact"><h3 class="section-title">近日热门（FimTale 官方顺序）</h3></div>
+								<p class="list-note">按 FimTale 返回的 NewlyPostTopicArray 顺序显示，本站不按评分重排。</p>
+								<div id="default-hot-list"></div>
+
+								<div class="lcars-text-bar lcars-text-bar-compact"><h3 class="section-title">最近更新（NewlyUpdateTopicArray）</h3></div>
+								<div id="default-latest-list"></div>
+							</div>
 						</div>
 						
 						<div id="search-section" style="display: none;">
-							<h3 class="section-title">Search Novels</h3>
-							<div class="search-container">
-								<input type="text" id="search-input" placeholder="Enter keyword to search..." class="search-input" onkeydown="if(event.key==='Enter'){performSearch();}">
-								<button onclick="performSearch(); playSound('audio1')" class="search-btn">SEARCH</button>
-							</div>
+							<div class="lcars-text-bar lcars-text-bar-compact"><h3 class="section-title">搜索作品</h3></div>
+							<form class="search-container" id="search-form" role="search" novalidate>
+								<label class="control-label" for="search-input">关键词</label>
+								<input type="search" id="search-input" class="search-input" autocomplete="off" placeholder="输入关键词后按 Enter 或点击 SEARCH">
+								<label class="control-label" for="search-sortby">排序</label>
+								<select id="search-sortby" class="sort-select">
+									<option value="default">默认顺序</option>
+								</select>
+								<button type="submit" class="search-btn">SEARCH</button>
+								<button type="button" class="refresh-btn" id="search-refresh" hidden disabled>刷新</button>
+							</form>
+							<p class="inline-validation" id="search-validation" role="alert" hidden></p>
+							<p class="sort-note">关键词过滤已通过真实只读检查；排序字段仅确认被 FimTale 接受，升降序方向未核对。本页条数不是全站总数。</p>
+							<p class="result-status" id="search-summary" aria-live="polite"></p>
 							<div id="search-results" class="search-results"></div>
+							<div id="search-pagination" class="pagination-host"></div>
+						</div>
+
+						<div id="comments-section" style="display: none;">
+							<div class="lcars-text-bar lcars-text-bar-compact"><h3 class="section-title" id="comments-title">只读评论</h3></div>
+							<p class="view-refresh-row"><button type="button" class="refresh-btn" id="comments-refresh" hidden disabled>刷新</button></p>
+							<p class="list-note">评论为只读展示；回复、点赞等写操作请前往 FimTale 主站。</p>
+							<div id="comments-state"></div>
+							<div id="comments-list"></div>
+							<p class="comments-external" id="comments-external" hidden></p>
+						</div>
+
+						<div id="view-section" style="display: none;">
+							<div class="lcars-text-bar lcars-text-bar-compact"><h3 class="section-title" id="view-title">视图</h3></div>
+							<p class="view-refresh-row"><button type="button" class="refresh-btn" id="view-refresh" hidden disabled>刷新</button></p>
+							<p class="list-note" id="view-note" hidden></p>
+							<div id="view-state"></div>
+							<div id="view-list"></div>
+							<div id="view-pagination" class="pagination-host"></div>
+							<div id="view-external" class="comments-external" hidden></div>
+							<p><button class="chapter-btn" data-reader-action="home" data-sound="audio1">返回首页</button></p>
 						</div>
 					</main>
 					
-					<footer data-lcars-footer>
+					<footer class="site-attribution">
 						Content &copy; 2024 LCARS Novel Reader<br>
-						LCARS Inspired Website Template by <a href="https://www.thelcars.com">www.TheLCARS.com</a>
+						LCARS Inspired Website Template by <a href="https://www.thelcars.com" target="_blank" rel="noopener noreferrer">www.TheLCARS.com</a>, with modifications.
 					</footer>
 				</div>
 			</div>
@@ -806,1312 +812,13 @@
 	<script type="text/javascript" src="assets/lcars.js"></script>
 	<script type="text/javascript" src="assets/lcars-ui.js"></script>
 	<script type="text/javascript" src="assets/lcars-responsive.js"></script>
+	<script type="text/javascript" src="assets/novel-security.js"></script>
+	<script type="text/javascript" src="assets/novel-store.js"></script>
 	<script type="text/javascript" src="assets/novel-api.js"></script>
-	<script type="text/javascript">
-		/**
-		 * LCARS-FimTale novel reader
-		 * --------------------------
-		 * Shared behaviour that used to be duplicated here (content security helpers,
-		 * the clock/device/network readouts, playSound, playSoundAndRedirect,
-		 * topFunction) now lives in assets/lcars-ui.js and is reached through
-		 * window.LCARSUI. The data cascade on this page declares its own readout
-		 * prefix with data-lcars-readout="dc" on the wrapper element.
-		 */
-		(function () {
-			'use strict';
-
-			var UI = window.LCARSUI;
-
-			/* -------------------------------------------------------------- *
-			 * Helpers
-			 * -------------------------------------------------------------- */
-
-			/**
-			 * Escape untrusted text before it goes anywhere near innerHTML.
-			 * Falls back to a local implementation if lcars-ui.js failed to load.
-			 * @param {*} value
-			 * @returns {string}
-			 */
-			function esc(value) {
-				if (UI && UI.escapeHtml) { return UI.escapeHtml(value); }
-				return (value === null || value === undefined ? '' : String(value))
-					.replace(/&/g, '&amp;')
-					.replace(/</g, '&lt;')
-					.replace(/>/g, '&gt;')
-					.replace(/"/g, '&quot;')
-					.replace(/'/g, '&#39;');
-			}
-
-			/** @param {string} id */
-			function el(id) {
-				return document.getElementById(id);
-			}
-
-			function setText(id, value) {
-				var node = el(id);
-				if (!node) { return; }
-				node.textContent = (value === null || value === undefined) ? '' : String(value);
-			}
-
-			function show(id, visible) {
-				var node = el(id);
-				if (node) { node.style.display = visible ? 'block' : 'none'; }
-			}
-
-			/**
-			 * Reduce chapter HTML from the API to a safe subset.
-			 *
-			 * The API returns chapter bodies as HTML. Writing that straight into the
-			 * page executed any script an author embedded, in this site's origin —
-			 * where the reader's FimTale API key lives in localStorage. The body is
-			 * instead parsed in an inert document and rebuilt from an allow-list of
-			 * structural tags, so scripts, event handlers, iframes and external
-			 * objects are dropped while normal prose formatting survives.
-			 *
-			 * @param {string} html
-			 * @returns {DocumentFragment}
-			 */
-			var ALLOWED_TAGS = {
-				P: [], BR: [], HR: [],
-				H1: [], H2: [], H3: [], H4: [], H5: [], H6: [],
-				STRONG: [], B: [], EM: [], I: [], U: [], S: [], DEL: [], SUP: [], SUB: [],
-				UL: [], OL: [], LI: [], DL: [], DT: [], DD: [],
-				BLOCKQUOTE: [], PRE: [], CODE: [], SPAN: [], DIV: [],
-				TABLE: [], THEAD: [], TBODY: [], TFOOT: [], TR: [], TD: [], TH: [],
-				FIGURE: [], FIGCAPTION: [], SECTION: [], ARTICLE: [],
-				A: ['href', 'title'],
-				IMG: ['src', 'alt', 'title', 'width', 'height']
-			};
-
-			/**
-			 * Keep only http(s) and mailto links / relative and data-image sources.
-			 * @param {string} tag
-			 * @param {string} attr
-			 * @param {string} value
-			 * @returns {boolean}
-			 */
-			function isSafeAttributeValue(tag, attr, value) {
-				var v = String(value || '').trim();
-				// Reject anything with an inline scheme other than the safe ones.
-				if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(v)) {
-					if (attr === 'href') { return /^(https?:|mailto:)/i.test(v); }
-					if (attr === 'src') { return /^https?:/i.test(v); }
-					return false;
-				}
-				// Protocol-relative URLs inherit the page scheme; allow them.
-				return true;
-			}
-
-			/**
-			 * @param {string} html
-			 * @returns {DocumentFragment}
-			 */
-			function sanitizeChapterHtml(html) {
-				var output = document.createDocumentFragment();
-				if (!html) { return output; }
-
-				// A detached document created by DOMParser is inert: nothing in it
-				// loads or executes while we walk it.
-				var parsed = new DOMParser().parseFromString(String(html), 'text/html');
-				var source = parsed.body;
-
-				/**
-				 * @param {Node} sourceNode
-				 * @param {Node} targetParent
-				 */
-				function copy(sourceNode, targetParent) {
-					Array.prototype.forEach.call(sourceNode.childNodes, function (child) {
-						if (child.nodeType === Node.TEXT_NODE) {
-							targetParent.appendChild(document.createTextNode(child.nodeValue));
-							return;
-						}
-						if (child.nodeType !== Node.ELEMENT_NODE) { return; }
-
-						var allowedAttrs = ALLOWED_TAGS[child.tagName];
-						if (!allowedAttrs) {
-							// Not allowed: keep the text, drop the element.
-							copy(child, targetParent);
-							return;
-						}
-
-						var clean = document.createElement(child.tagName.toLowerCase());
-						allowedAttrs.forEach(function (attr) {
-							var value = child.getAttribute(attr);
-							if (value !== null && isSafeAttributeValue(child.tagName, attr, value)) {
-								clean.setAttribute(attr, value);
-							}
-						});
-						if (child.tagName === 'A') {
-							clean.setAttribute('rel', 'noopener noreferrer nofollow');
-							clean.setAttribute('target', '_blank');
-						}
-						if (child.tagName === 'IMG') {
-							clean.setAttribute('loading', 'lazy');
-						}
-						copy(child, clean);
-						targetParent.appendChild(clean);
-					});
-				}
-
-				copy(source, output);
-				return output;
-			}
-
-			/* -------------------------------------------------------------- *
-			 * State
-			 * -------------------------------------------------------------- */
-
-			var currentNovelId = null;
-			var currentChapterMenu = [];
-			var currentChapterIndex = -1;
-			var currentMainId = null;
-
-			/**
-			 * Table-of-contents cache, keyed by main work id.
-			 *
-			 * Verified against the live API: every `/t/{id}` response — the work's
-			 * first page AND every chapter — carries the same `Menu`, and the work is
-			 * identified by `ParentInfo.ID` (there is no `MainID` field). The cache is
-			 * therefore only an optimisation to avoid re-reading an identical menu; the
-			 * response's own `Menu` is always preferred.
-			 */
-			var menuCache = Object.create(null);
-			var MENU_CACHE_LIMIT = 12;
-
-			/**
-			 * @param {string|number} mainId
-			 * @param {Array} menu
-			 */
-			function cacheMenu(mainId, menu) {
-				if (!mainId || !Array.isArray(menu) || !menu.length) { return; }
-				var keys = Object.keys(menuCache);
-				if (keys.length >= MENU_CACHE_LIMIT && !menuCache[mainId]) {
-					delete menuCache[keys[0]];
-				}
-				menuCache[mainId] = menu;
-			}
-
-			/**
-			 * @param {(string|number|null)} mainId
-			 * @returns {Array}
-			 */
-			function cachedMenu(mainId) {
-				if (!mainId) { return []; }
-				return menuCache[mainId] || [];
-			}
-
-			/* -------------------------------------------------------------- *
-			 * Scoring
-			 * -------------------------------------------------------------- */
-
-			/**
-			 * Weighted 0-10 score from the API's engagement fields.
-			 * @returns {number}
-			 */
-			function calculateScore(views, upvotes, followers, comments, downvotes) {
-				function num(v) { return parseInt(String(v).replace(/[^\d]/g, ''), 10) || 0; }
-
-				views = num(views);
-				upvotes = num(upvotes);
-				followers = num(followers);
-				comments = num(comments);
-				downvotes = num(downvotes);
-
-				var totalVotes = upvotes + downvotes;
-				var positiveRatio = totalVotes > 0 ? upvotes / totalVotes : 0.5;
-
-				var total =
-					Math.log10(views + 1) * 1.5 +
-					Math.log10(upvotes + 1) * 2.5 +
-					Math.log10(followers + 1) * 2 +
-					Math.log10(comments + 1) * 1.5 +
-					positiveRatio * 2;
-
-				return Math.min(Math.round(total * 10) / 10, 10);
-			}
-
-			/* -------------------------------------------------------------- *
-			 * Section switching
-			 * -------------------------------------------------------------- */
-
-			var SECTION_IDS = [
-				'novel-display', 'novel-list-section', 'hot-section',
-				'latest-section', 'default-section', 'search-section'
-			];
-
-			/**
-			 * Show exactly one content section.
-			 *
-			 * The original code only ever hid some of them, so after a fresh load the
-			 * HOT and LATEST lists rendered on top of the still-visible default
-			 * "近日热门 / 最近更新" pair, and opening a novel left those lists under the
-			 * chapter text.
-			 * @param {string} activeId
-			 */
-			function showSection(activeId) {
-				SECTION_IDS.forEach(function (id) { show(id, id === activeId); });
-			}
-
-			function setMode(mode) {
-				if (UI && UI.setMode) { UI.setMode(mode); }
-			}
-
-			/* -------------------------------------------------------------- *
-			 * Status line
-			 * -------------------------------------------------------------- */
-
-			function updateStatusDisplay() {
-				var configured = false;
-				try {
-					configured = Boolean(window.NovelAPI && NovelAPI.hasCredentials());
-				} catch (e) { configured = false; }
-
-				var apiStatusText = el('api-status-text');
-				var sysStatus = el('sys-status');
-				var userText = el('user-text');
-				var dcSys = el('dc-sys');
-
-				if (apiStatusText) {
-					apiStatusText.textContent = configured ? 'API: Configured' : 'API: Not Config';
-					apiStatusText.style.color = configured ? '#6c6' : '#c66';
-				}
-				if (sysStatus) { sysStatus.textContent = configured ? 'System: Online' : 'System: Limited'; }
-				if (userText) {
-					userText.textContent = configured ? 'User: Authenticated' : 'User: Guest';
-					userText.style.color = configured ? '#6c6' : '#f80';
-				}
-				if (dcSys) {
-					dcSys.textContent = configured ? 'ONLINE' : 'LIMITED';
-					dcSys.style.color = configured ? '#6c6' : '#f80';
-				}
-			}
-
-			async function testAPIConnection() {
-				if (!window.NovelAPI || !NovelAPI.hasCredentials()) {
-					alert('请先在 API 配置页填入 API Key 与 API Pass');
-					return;
-				}
-				var result = await NovelAPI.testConnection();
-				if (result.success) {
-					alert('API 连接成功');
-				} else {
-					alert('API 连接失败\n\n' + result.error);
-				}
-			}
-
-			/* -------------------------------------------------------------- *
-			 * Chapter list / navigation
-			 * -------------------------------------------------------------- */
-
-			/**
-			 * Show the chapter navigation state.
-			 *
-			 * The API only returns `Menu` with the FIRST page of a work, so when a
-			 * chapter was opened directly (a deep link, or from search) there is no
-			 * table of contents yet. Rather than claiming "first/last chapter", which
-			 * was wrong, say the contents need loading and let the Catalog button do it.
-			 */
-			function updateChapterNavButtons() {
-				var prevBtn = el('prev-btn');
-				var nextBtn = el('next-btn');
-				if (!prevBtn || !nextBtn) { return; }
-
-				var haveMenu = currentChapterMenu.length > 0 && currentChapterIndex >= 0;
-
-				if (!haveMenu) {
-					prevBtn.disabled = true;
-					nextBtn.disabled = true;
-					prevBtn.textContent = '\u2190 目录未载入';
-					nextBtn.textContent = '目录未载入 \u2192';
-					prevBtn.title = 'FimTale API 仅在第一页返回章节目录，点击 Catalog 载入';
-					nextBtn.title = prevBtn.title;
-					return;
-				}
-
-				prevBtn.title = '';
-				nextBtn.title = '';
-
-				if (currentChapterIndex > 0) {
-					prevBtn.disabled = false;
-					prevBtn.textContent = '\u2190 ' + (currentChapterMenu[currentChapterIndex - 1].Title || '上一章');
-				} else {
-					prevBtn.disabled = true;
-					prevBtn.textContent = '\u2190 已是第一章';
-				}
-
-				if (haveMenu && currentChapterIndex < currentChapterMenu.length - 1) {
-					nextBtn.disabled = false;
-					nextBtn.textContent = (currentChapterMenu[currentChapterIndex + 1].Title || '下一章') + ' \u2192';
-				} else {
-					nextBtn.disabled = true;
-					nextBtn.textContent = '已是最后一章 \u2192';
-				}
-			}
-
-			function loadPrevChapter() {
-				if (!currentNovelId) { alert('请先选择一部作品'); return; }
-				if (!currentChapterMenu.length) {
-					alert('目录尚未载入。\n\nFimTale API 只在作品的第一页返回章节目录，' +
-						'请点击下方的 Catalog 载入目录后再用上一章 / 下一章。');
-					return;
-				}
-				if (currentChapterIndex > 0) {
-					if (UI) { UI.playSound('audio1'); }
-					displayNovelData(currentChapterMenu[currentChapterIndex - 1].ID);
-				} else {
-					alert('这已经是第一章了');
-				}
-			}
-
-			function loadNextChapter() {
-				if (!currentNovelId) { alert('请先选择一部作品'); return; }
-				if (!currentChapterMenu.length) {
-					alert('目录尚未载入。\n\nFimTale API 只在作品的第一页返回章节目录，' +
-						'请点击下方的 Catalog 载入目录后再用上一章 / 下一章。');
-					return;
-				}
-				if (currentChapterIndex >= 0 && currentChapterIndex < currentChapterMenu.length - 1) {
-					if (UI) { UI.playSound('audio1'); }
-					displayNovelData(currentChapterMenu[currentChapterIndex + 1].ID);
-				} else {
-					alert('这已经是最后一章了');
-				}
-			}
-
-			/* -------------------------------------------------------------- *
-			 * Bonus content (table of contents, prequel/sequel, recommendations)
-			 * -------------------------------------------------------------- */
-
-			function displayExtraInfo(menu, prequelInfo, sequelInfo, recommendWords, channelsInvolved, topicInfo, novelId, authorInfo) {
-				var host = el('extra-info-section');
-				if (!host) { return; }
-				host.textContent = '';
-
-				/**
-				 * @param {string} title
-				 * @param {Array<{text: string, meta: string, onClick: (Function|undefined)}>} rows
-				 */
-				function addSection(title, rows) {
-					if (!rows.length) { return; }
-
-					var section = document.createElement('div');
-					section.className = 'extra-section';
-
-					var heading = document.createElement('h3');
-					heading.className = 'section-title';
-					heading.textContent = title;
-					section.appendChild(heading);
-
-					rows.forEach(function (row) {
-						var item = document.createElement('div');
-						item.className = 'menu-item';
-
-						var titleSpan = document.createElement('span');
-						titleSpan.className = 'menu-title';
-						titleSpan.textContent = row.text;
-						item.appendChild(titleSpan);
-
-						if (row.meta) {
-							var metaSpan = document.createElement('span');
-							metaSpan.className = 'menu-meta';
-							metaSpan.textContent = row.meta;
-							item.appendChild(metaSpan);
-						}
-
-						if (row.onClick) {
-							item.onclick = row.onClick;
-							item.setAttribute('role', 'button');
-							item.setAttribute('tabindex', '0');
-							item.addEventListener('keydown', function (event) {
-								if (event.key === 'Enter' || event.key === ' ') {
-									event.preventDefault();
-									row.onClick();
-								}
-							});
-						}
-						section.appendChild(item);
-					});
-
-					host.appendChild(section);
-				}
-
-				if (Array.isArray(menu) && menu.length) {
-					addSection('Table of Contents (' + menu.length + ')', menu.map(function (chapter) {
-						var meta = [];
-						if (chapter.IsChapter) { meta.push('Chapter'); }
-						if (chapter.WordCount) { meta.push(chapter.WordCount + ' words'); }
-						if (chapter.DateUpdated) {
-							meta.push(new Date(chapter.DateUpdated * 1000).toLocaleDateString());
-						}
-						var isCurrent = String(chapter.ID) === String(novelId);
-						return {
-							text: (isCurrent ? '\u25B8 ' : '') + (chapter.Title || 'Untitled'),
-							meta: meta.join(' | '),
-							onClick: function () {
-								if (UI) { UI.playSound('audio1'); }
-								displayNovelData(chapter.ID);
-							}
-						};
-					}));
-				}
-
-				if (prequelInfo && prequelInfo.ID) {
-					addSection('前传 / Prequel', [{
-						text: prequelInfo.Title || 'Untitled',
-						meta: prequelInfo.UserName || '',
-						onClick: function () { displayNovelData(prequelInfo.ID); }
-					}]);
-				}
-
-				if (sequelInfo && sequelInfo.ID) {
-					addSection('续集 / Sequel', [{
-						text: sequelInfo.Title || 'Untitled',
-						meta: sequelInfo.UserName || '',
-						onClick: function () { displayNovelData(sequelInfo.ID); }
-					}]);
-				}
-
-				addSection('相关推荐 / Related', (Array.isArray(recommendWords) ? recommendWords : []).map(function (item) {
-					if (typeof item === 'string') { return { text: item, meta: '', onClick: undefined }; }
-					return {
-						text: item.Title || item.Word || 'Untitled',
-						meta: item.UserName || '',
-						onClick: item.ID ? function () { displayNovelData(item.ID); } : undefined
-					};
-				}));
-
-				addSection('频道 / Channels', (Array.isArray(channelsInvolved) ? channelsInvolved : []).map(function (item) {
-					if (typeof item === 'string') { return { text: item, meta: '', onClick: undefined }; }
-					var count = item.Collections || item.TopicCount || item.Count;
-					return {
-						text: item.Name || item.Title || 'Channel',
-						meta: count ? count + ' collections' : '',
-						onClick: item.ID ? function () { displayNovelData(item.ID); } : undefined
-					};
-				}));
-
-				if (topicInfo && topicInfo.Intro) {
-					var introSection = document.createElement('div');
-					introSection.className = 'extra-section';
-					var introHeading = document.createElement('h3');
-					introHeading.className = 'section-title';
-					introHeading.textContent = '简介 / Introduction';
-					var introBody = document.createElement('p');
-					introBody.textContent = topicInfo.Intro;
-					introSection.appendChild(introHeading);
-					introSection.appendChild(introBody);
-					host.appendChild(introSection);
-				}
-
-				// AuthorInfo is documented as part of the work page and was previously
-				// fetched and discarded. It is a User map: UserName, UserIntro,
-				// Topics, Followers, Badges, ...
-				if (authorInfo && (authorInfo.UserName || authorInfo.UserIntro)) {
-					var authorSection = document.createElement('div');
-					authorSection.className = 'extra-section';
-
-					var authorHeading = document.createElement('h3');
-					authorHeading.className = 'section-title';
-					authorHeading.textContent = '作者 / Author';
-					authorSection.appendChild(authorHeading);
-
-					var authorName = document.createElement('p');
-					authorName.className = 'author-line';
-					authorName.textContent = authorInfo.UserName || 'Unknown';
-					authorSection.appendChild(authorName);
-
-					var stats = [];
-					if (authorInfo.Topics) { stats.push(authorInfo.Topics + ' works'); }
-					if (authorInfo.Followers) { stats.push(authorInfo.Followers + ' followers'); }
-					if (authorInfo.Comments) { stats.push(authorInfo.Comments + ' comments'); }
-					if (Array.isArray(authorInfo.Badges) && authorInfo.Badges.length) {
-						stats.push(authorInfo.Badges.length + ' badges');
-					}
-					if (Array.isArray(authorInfo.Medals) && authorInfo.Medals.length) {
-						stats.push(authorInfo.Medals.length + ' medals');
-					}
-					if (stats.length) {
-						var authorStats = document.createElement('p');
-						authorStats.className = 'menu-meta';
-						authorStats.textContent = stats.join(' | ');
-						authorSection.appendChild(authorStats);
-					}
-					if (authorInfo.UserIntro) {
-						var authorIntro = document.createElement('p');
-						authorIntro.textContent = authorInfo.UserIntro;
-						authorSection.appendChild(authorIntro);
-					}
-					if (authorInfo.UserHomepage) {
-						var authorLink = document.createElement('a');
-						authorLink.href = authorInfo.UserHomepage;
-						authorLink.target = '_blank';
-						authorLink.rel = 'noopener noreferrer';
-						authorLink.textContent = authorInfo.UserHomepage;
-						authorSection.appendChild(authorLink);
-					}
-
-					host.appendChild(authorSection);
-				}
-			}
-
-			/* -------------------------------------------------------------- *
-			 * Novel rendering
-			 * -------------------------------------------------------------- */
-
-			/** Remove any previously shown mock-data banner. */
-			function clearNotice() {
-				var existing = document.querySelector('#novel-display .data-notice');
-				if (existing && existing.parentNode) { existing.parentNode.removeChild(existing); }
-			}
-
-			/**
-			 * @param {string} message
-			 * @param {'mock'|'error'} kind
-			 */
-			function showNotice(message, kind) {
-				clearNotice();
-				var display = el('novel-display');
-				if (!display) { return; }
-				var notice = document.createElement('div');
-				notice.className = 'data-notice data-notice-' + kind;
-				notice.textContent = message;
-				display.insertBefore(notice, display.firstChild);
-			}
-
-			/**
-			 * Render the reader from a successful API response.
-			 *
-			 * Per the FimTale API spec, `/t/{id}` has two shapes:
-			 *   - the FIRST page of a work  -> { TopicInfo, Menu, AuthorInfo,
-			 *     PrequelInfo, SequelInfo, RecommendWords, ChannelsInvolved, ... }
-			 *   - a chapter of a work       -> just the Topic map, with no Menu
-			 * so the table of contents is cached per work (see menuCache) and the
-			 * caller passes in the menu it resolved.
-			 *
-			 * @param {Object} novelData  the raw API envelope
-			 * @param {string|number} novelId  the id that was requested
-			 * @param {Array} menu  table of contents to use (may be empty)
-			 * @param {string|number|null} mainId  main work id when known
-			 */
-			function renderNovel(novelData, novelId, menu, mainId) {
-				var topicInfo = NovelAPI.topicFrom(novelData);
-
-				var title = topicInfo.Title || 'Unknown Novel';
-				var author = topicInfo.UserName || 'Unknown Author';
-				var isChapter = Boolean(topicInfo.IsChapter);
-				var stamp = topicInfo.DateUpdated || topicInfo.DateCreated;
-				var date = stamp ? new Date(stamp * 1000).toLocaleDateString() : 'Unknown Date';
-				var words = topicInfo.WordCount || 0;
-				var views = topicInfo.Views || 0;
-				var followers = topicInfo.Followers || 0;
-				var likes = topicInfo.Upvotes || 0;
-				var downvotes = topicInfo.Downvotes || 0;
-				var comments = topicInfo.Comments || 0;
-				var tags = topicInfo.Tags || {};
-				var chapterCount = topicInfo.ChapterCount || 0;
-				var content = topicInfo.Content || '';
-				var reviewStatus = topicInfo.ReviewStatus || '';
-				var background = topicInfo.Background || null;
-
-				currentChapterMenu = Array.isArray(menu) ? menu : [];
-				currentChapterIndex = -1;
-				for (var i = 0; i < currentChapterMenu.length; i++) {
-					if (String(currentChapterMenu[i].ID) === String(novelId)) { currentChapterIndex = i; break; }
-				}
-
-				var dcPage = el('dc-page');
-				if (dcPage) {
-					dcPage.textContent = currentChapterIndex >= 0
-						? String(currentChapterIndex + 1).padStart(3, '0')
-						: (isChapter ? '---' : '001');
-				}
-
-				var score = calculateScore(views, likes, followers, comments, downvotes);
-
-				// Meta line. Built from nodes rather than string concatenation: parts of
-				// it derive from API data, and concatenating that into innerHTML was one
-				// of the injection points.
-				var metaHost = el('novel-meta');
-				if (metaHost) {
-					metaHost.textContent = '';
-
-					// Each entry is either a string (rendered in a <span>) or a Node.
-					var parts = [];
-					if (isChapter) {
-						parts.push(currentChapterIndex >= 0
-							? 'Chapter ' + (currentChapterIndex + 1) + ' / ' + currentChapterMenu.length
-							: 'Chapter');
-					} else if (chapterCount > 0) {
-						parts.push(chapterCount + ' Chapters');
-					}
-					if (reviewStatus) { parts.push(reviewStatus); }
-					parts.push('Date: ' + date);
-					if (likes > 0 || downvotes > 0) {
-						var ratio = (likes + downvotes) > 0 ? Math.round(likes / (likes + downvotes) * 100) : 0;
-						parts.push('\uD83D\uDC4D ' + ratio + '%');
-					}
-					if (background) {
-						var cover = document.createElement('a');
-						cover.href = background;
-						cover.target = '_blank';
-						cover.rel = 'noopener noreferrer';
-						cover.textContent = 'Cover';
-						parts.push(cover);
-					}
-
-					parts.forEach(function (part, index) {
-						if (index) { metaHost.appendChild(document.createTextNode('  |  ')); }
-						if (typeof part === 'string') {
-							var span = document.createElement('span');
-							span.textContent = part;
-							metaHost.appendChild(span);
-						} else {
-							metaHost.appendChild(part);
-						}
-					});
-				}
-
-				setText('novel-title', title);
-				setText('author-name', 'by ' + author);
-
-				var sourceIndicator = el('source-indicator');
-				if (sourceIndicator) {
-					sourceIndicator.textContent = 'API Data';
-					sourceIndicator.className = 'source-indicator source-api';
-				}
-
-				setText('novel-words', words);
-				setText('novel-views', views);
-				setText('novel-chapters', chapterCount > 0 ? chapterCount : (isChapter ? '1' : '--'));
-				setText('novel-score', score.toFixed(1));
-
-				// Tags
-				var tagsContainer = el('novel-tags');
-				if (tagsContainer) {
-					tagsContainer.textContent = '';
-					var tagValues = [];
-					// Live API field names; `Rate` (not `Rating`) is what the site sends.
-					['Type', 'Length', 'Source', 'Rate', 'Rating', 'Status'].forEach(function (key) {
-						if (tags[key]) { tagValues.push(key + ': ' + tags[key]); }
-					});
-					if (Array.isArray(tags.OtherTags)) {
-						tags.OtherTags.forEach(function (tag) { tagValues.push(String(tag)); });
-					}
-					tagValues.forEach(function (tag) {
-						var span = document.createElement('span');
-						span.className = 'tag';
-						span.textContent = tag;
-						tagsContainer.appendChild(span);
-					});
-				}
-
-				// Chapter body
-				var contentDiv = el('novel-body');
-				if (contentDiv) {
-					contentDiv.textContent = '';
-					if (content) {
-						contentDiv.appendChild(sanitizeChapterHtml(content));
-					} else {
-						var empty = document.createElement('p');
-						empty.textContent = 'No content available for this chapter.';
-						contentDiv.appendChild(empty);
-					}
-				}
-
-				updateChapterNavButtons();
-				displayExtraInfo(currentChapterMenu, novelData.PrequelInfo, novelData.SequelInfo,
-					novelData.RecommendWords, novelData.ChannelsInvolved, topicInfo, novelId,
-					novelData.AuthorInfo);
-			}
-
-			/**
-			 * Placeholder shown when there are no credentials or the request failed.
-			 * @param {string|number} novelId
-			 * @param {string=} reason
-			 */
-			function renderPlaceholder(novelId, reason) {
-				setText('novel-title', 'Novel #' + novelId);
-				setText('author-name', 'by \u2014');
-				setText('novel-words', '--');
-				setText('novel-views', '--');
-				setText('novel-chapters', '--');
-				setText('novel-score', '--');
-
-				var metaHost = el('novel-meta');
-				if (metaHost) { metaHost.textContent = 'Chapter: 1'; }
-
-				var tagsContainer = el('novel-tags');
-				if (tagsContainer) { tagsContainer.textContent = ''; }
-
-				var sourceIndicator = el('source-indicator');
-				if (sourceIndicator) {
-					sourceIndicator.textContent = 'Mock Data';
-					sourceIndicator.className = 'source-indicator source-mock';
-				}
-
-				var contentDiv = el('novel-body');
-				if (contentDiv) {
-					contentDiv.textContent = '';
-					var p = document.createElement('p');
-					p.textContent = '当前没有可显示的内容。请在 API 配置页填写 FimTale API Key 与 API Pass 后重试。';
-					contentDiv.appendChild(p);
-				}
-
-				currentChapterMenu = [];
-				currentChapterIndex = -1;
-				updateChapterNavButtons();
-
-				var extra = el('extra-info-section');
-				if (extra) { extra.textContent = ''; }
-
-				showNotice('示例数据 (Mock Data)' + (reason ? '：' + reason : ''), 'mock');
-			}
-
-			/**
-			 * Load and display one chapter or novel.
-			 * @param {string|number} novelId
-			 */
-			async function displayNovelData(novelId) {
-				currentNovelId = novelId;
-
-				show('loading-indicator', true);
-				showSection('novel-display');
-				show('novel-display', false);
-
-				var dcChap = el('dc-chap');
-				if (dcChap) { dcChap.textContent = novelId; }
-				setMode('READ');
-				clearNotice();
-
-				try {
-					if (!window.NovelAPI || !NovelAPI.hasCredentials()) {
-						renderPlaceholder(novelId, '未配置 API 凭据');
-					} else {
-						if (UI) { UI.startAPICall(); }
-						var novelData;
-						try {
-							novelData = await NovelAPI.getNovel(novelId, {
-								onRetry: function (attempt, total) {
-									var indicator = el('loading-indicator');
-									if (indicator) {
-										var h2 = indicator.querySelector('h2');
-										if (h2) { h2.textContent = 'RETRYING (' + attempt + '/' + total + ')...'; }
-									}
-								}
-							});
-						} finally {
-							if (UI) { UI.endAPICall(); }
-						}
-
-						var topicInfo = NovelAPI.topicFrom(novelData);
-
-						// Group chapters by their parent work. The API has no `MainID`
-						// field — `ParentInfo.ID` is the work id, and it is identical on
-						// the work's own page and on each of its chapters.
-						var mainId = NovelAPI.mainIdFrom(novelData);
-						if (mainId !== null && mainId !== undefined) { currentMainId = mainId; }
-
-						// Prefer the menu from this response; the cache only covers the
-						// case where a response somehow omits it.
-						var menu = NovelAPI.menuFrom(novelData);
-						if (menu.length) {
-							cacheMenu(currentMainId, menu);
-						} else {
-							menu = cachedMenu(currentMainId);
-						}
-
-						renderNovel(novelData, novelId, menu, currentMainId);
-					}
-				} catch (error) {
-					console.error('Failed to load novel', novelId, error);
-					renderPlaceholder(novelId, error && error.message ? error.message : '未知错误');
-				} finally {
-					show('loading-indicator', false);
-					show('novel-display', true);
-					var h2 = el('loading-indicator') && el('loading-indicator').querySelector('h2');
-					if (h2) { h2.textContent = 'LOADING NOVEL DATA...'; }
-					window.scrollTo({ top: 0, behavior: 'smooth' });
-				}
-			}
-
-			/* -------------------------------------------------------------- *
-			 * Lists
-			 * -------------------------------------------------------------- */
-
-			/**
-			 * Build a hot-novel row.
-			 * @returns {HTMLElement}
-			 */
-			function buildHotItem(novel, index, score, sourceClass) {
-				var row = document.createElement('div');
-				row.className = 'hot-item';
-
-				var rank = document.createElement('div');
-				rank.className = 'hot-rank';
-				rank.textContent = String(index + 1);
-
-				var body = document.createElement('div');
-
-				var title = document.createElement('div');
-				title.className = 'hot-title';
-				title.textContent = novel.title;
-				var badge = document.createElement('span');
-				badge.className = 'source-indicator ' + sourceClass;
-				badge.style.marginLeft = '1rem';
-				badge.textContent = score;
-				title.appendChild(badge);
-
-				var meta = document.createElement('div');
-				meta.className = 'hot-meta';
-				meta.textContent = novel.author + ' | ' + novel.views + ' Views | ' + novel.wordCount + ' Words';
-
-				body.appendChild(title);
-				body.appendChild(meta);
-				row.appendChild(rank);
-				row.appendChild(body);
-				row.onclick = function () { displayNovelData(novel.id); };
-				return row;
-			}
-
-			/**
-			 * Build a "latest update" row.
-			 * @returns {HTMLElement}
-			 */
-			function buildLatestItem(novel) {
-				var row = document.createElement('div');
-				row.className = 'novel-list-item';
-
-				var title = document.createElement('span');
-				title.className = 'title';
-				title.textContent = novel.title;
-
-				var meta = document.createElement('span');
-				meta.className = 'meta';
-				meta.textContent = novel.author + ' | Updated: ' + novel.date + ' | ' + novel.wordCount + ' Words';
-
-				row.appendChild(title);
-				row.appendChild(meta);
-				row.onclick = function () { displayNovelData(novel.id); };
-				return row;
-			}
-
-			/**
-			 * Flatten the home endpoint's arrays.
-			 *
-			 * The spec documents four arrays on `/`: EditorRecommendTopicArray,
-			 * AnnouncementArray, NewlyPostTopicArray and NewlyUpdateTopicArray. The
-			 * first two were previously ignored entirely.
-			 *
-			 * @param {Object} homeData
-			 * @returns {{recommended: Array, announcements: Array, hot: Array, latest: Array, page: number, totalPage: number}}
-			 */
-			function collectHomeLists(homeData) {
-				var hot = [];
-				var latest = [];
-				var recommended = [];
-				var announcements = [];
-
-				(NovelAPI.pickArray(homeData, ['EditorRecommendTopicArray'])).forEach(function (topic) {
-					recommended.push({
-						id: topic.ID,
-						title: topic.Title || 'Unknown',
-						author: topic.UserName || 'Unknown',
-						intro: topic.Intro || ''
-					});
-				});
-
-				(NovelAPI.pickArray(homeData, ['AnnouncementArray'])).forEach(function (item) {
-					if (!item) { return; }
-					announcements.push({
-						id: item.ID,
-						title: item.Title || String(item)
-					});
-				});
-
-				(NovelAPI.pickArray(homeData, ['NewlyPostTopicArray'])).forEach(function (topic) {
-					hot.push({
-						id: topic.ID,
-						title: topic.Title || 'Unknown',
-						author: topic.UserName || 'Unknown',
-						views: topic.Views || 0,
-						likes: topic.Upvotes || 0,
-						favorites: topic.Followers || 0,
-						comments: topic.Comments || 0,
-						downvotes: topic.Downvotes || 0,
-						wordCount: topic.WordCount || 0
-					});
-				});
-				hot.sort(function (a, b) {
-					return calculateScore(b.views, b.likes, b.favorites, b.comments, b.downvotes) -
-						calculateScore(a.views, a.likes, a.favorites, a.comments, a.downvotes);
-				});
-
-				(NovelAPI.pickArray(homeData, ['NewlyUpdateTopicArray'])).forEach(function (topic) {
-					latest.push({
-						id: topic.ID,
-						title: topic.Title || 'Unknown',
-						author: topic.UserName || 'Unknown',
-						date: topic.DateUpdated ? new Date(topic.DateUpdated * 1000).toLocaleDateString() : 'Recently',
-						wordCount: topic.WordCount || 0
-					});
-				});
-
-				var page = NovelAPI.paginationFrom(homeData);
-				return {
-					recommended: recommended,
-					announcements: announcements,
-					hot: hot,
-					latest: latest,
-					page: page.page,
-					totalPage: page.totalPage
-				};
-			}
-
-			/**
-			 * Editor's-choice cards from EditorRecommendTopicArray.
-			 * @param {HTMLElement} host
-			 * @param {Array} novels
-			 */
-			function renderRecommended(host, novels) {
-				var section = el('default-recommend-section');
-				if (!host || !novels.length) { if (section) { section.style.display = 'none'; } return; }
-				if (section) { section.style.display = 'block'; }
-
-				host.textContent = '';
-				novels.forEach(function (novel) {
-					var card = document.createElement('div');
-					card.className = 'recommend-card';
-
-					var title = document.createElement('span');
-					title.className = 'rc-title';
-					title.textContent = novel.title;
-					card.appendChild(title);
-
-					var meta = document.createElement('span');
-					meta.className = 'rc-meta';
-					meta.textContent = novel.author + (novel.intro ? ' \u2014 ' + novel.intro : '');
-					card.appendChild(meta);
-
-					card.onclick = function () { displayNovelData(novel.id); };
-					host.appendChild(card);
-				});
-			}
-
-			/**
-			 * Announcement titles from AnnouncementArray.
-			 * @param {HTMLElement} host
-			 * @param {Array} items
-			 */
-			function renderAnnouncements(host, items) {
-				var section = el('default-announce-section');
-				if (!host || !items.length) { if (section) { section.style.display = 'none'; } return; }
-				if (section) { section.style.display = 'block'; }
-
-				host.textContent = '';
-				items.forEach(function (item) {
-					var li = document.createElement('li');
-					li.textContent = item.title;
-					host.appendChild(li);
-				});
-			}
-
-			function renderHotList(host, novels) {
-				host.textContent = '';
-				novels.forEach(function (novel, index) {
-					var score = calculateScore(novel.views, novel.likes, novel.favorites, novel.comments, novel.downvotes);
-					host.appendChild(buildHotItem(novel, index, score.toFixed(1) + ' / 10', 'source-api'));
-				});
-			}
-
-			function renderLatestList(host, novels) {
-				host.textContent = '';
-				novels.forEach(function (novel) { host.appendChild(buildLatestItem(novel)); });
-			}
-
-			/** @param {string} hostId @param {string} message */
-			function renderListMessage(hostId, message) {
-				var host = el(hostId);
-				if (!host) { return; }
-				host.textContent = '';
-				var box = document.createElement('div');
-				box.className = 'error-message';
-				box.textContent = message;
-				host.appendChild(box);
-			}
-
-			/**
-			 * Fetch the home endpoint and hand the lists to a renderer.
-			 * @param {Function} onData
-			 * @param {Function} onEmpty
-			 */
-			async function withHomeData(onData, onEmpty) {
-				if (!window.NovelAPI || !NovelAPI.hasCredentials()) { onEmpty('未配置 API 凭据'); return; }
-
-				try {
-					if (UI) { UI.startAPICall(); }
-					var homeData;
-					try {
-						homeData = await NovelAPI.getHomePage();
-					} finally {
-						if (UI) { UI.endAPICall(); }
-					}
-					var lists = collectHomeLists(homeData);
-					if (!lists.hot.length && !lists.latest.length) { onEmpty('API 未返回任何作品'); return; }
-					onData(lists);
-				} catch (error) {
-					console.error('Failed to load home data', error);
-					onEmpty(error && error.message ? error.message : '加载失败');
-				}
-			}
-
-			async function loadHotNovels() {
-				showSection('hot-section');
-				setMode('HOT');
-				var host = el('hot-list');
-				if (host) { host.innerHTML = '<div class="loading-indicator"><p class="blink">Loading hot novels...</p></div>'; }
-
-				await withHomeData(function (lists) {
-					renderHotList(host, lists.hot);
-				}, function (reason) {
-					renderListMessage('hot-list', reason);
-				});
-			}
-
-			async function loadLatestUpdates() {
-				showSection('latest-section');
-				setMode('LATEST');
-				var host = el('latest-list');
-				if (host) { host.innerHTML = '<div class="loading-indicator"><p class="blink">Loading latest updates...</p></div>'; }
-
-				await withHomeData(function (lists) {
-					renderLatestList(host, lists.latest);
-				}, function (reason) {
-					renderListMessage('latest-list', reason);
-				});
-			}
-
-			/** The reader's landing view: editor's choice, announcements, hot list, latest updates. */
-			async function loadDefaultView() {
-				showSection('default-section');
-				setMode('HOME');
-
-				var hotHost = el('default-hot-list');
-				var latestHost = el('default-latest-list');
-				var recommendHost = el('default-recommend-list');
-				var announceHost = el('default-announce-list');
-				if (hotHost) { hotHost.innerHTML = '<div class="loading-indicator"><p class="blink">Loading...</p></div>'; }
-				if (latestHost) { latestHost.innerHTML = '<div class="loading-indicator"><p class="blink">Loading...</p></div>'; }
-
-				await withHomeData(function (lists) {
-					renderRecommended(recommendHost, lists.recommended);
-					renderAnnouncements(announceHost, lists.announcements);
-					renderHotList(hotHost, lists.hot);
-					renderLatestList(latestHost, lists.latest);
-				}, function (reason) {
-					renderListMessage('default-hot-list', reason);
-					renderListMessage('default-latest-list', reason);
-				});
-			}
-
-			/**
-			 * The catalog. Prefers the current novel's chapter menu; falls back to the
-			 * latest-updates list when no novel has been opened yet.
-			 */
-			async function loadNovelList() {
-				showSection('novel-list-section');
-				setMode('LIST');
-
-				var host = el('catalog-list');
-				if (!host) { return; }
-				host.textContent = '';
-
-				if (currentChapterMenu.length) {
-					currentChapterMenu.forEach(function (chapter) {
-						var row = document.createElement('div');
-						row.className = 'novel-list-item';
-						if (String(chapter.ID) === String(currentNovelId)) { row.className += ' active'; }
-
-						var title = document.createElement('span');
-						title.className = 'title';
-						title.textContent = chapter.Title || 'Untitled';
-
-						var meta = document.createElement('span');
-						meta.className = 'meta';
-						meta.textContent = (chapter.WordCount ? chapter.WordCount + ' Words' : '');
-
-						row.appendChild(title);
-						row.appendChild(meta);
-						row.onclick = function () { displayNovelData(chapter.ID); };
-						host.appendChild(row);
-					});
-					return;
-				}
-
-				host.innerHTML = '<div class="loading-indicator"><p class="blink">Loading catalog...</p></div>';
-				await withHomeData(function (lists) {
-					renderLatestList(host, lists.latest);
-				}, function (reason) {
-					renderListMessage('catalog-list', reason);
-				});
-			}
-
-			/* -------------------------------------------------------------- *
-			 * Search
-			 * -------------------------------------------------------------- */
-
-			function loadSearchPage() {
-				showSection('search-section');
-				setMode('SEARCH');
-
-				var input = el('search-input');
-				if (input) { input.value = ''; input.focus(); }
-
-				var results = el('search-results');
-				if (results) {
-					results.textContent = '';
-					var hint = document.createElement('div');
-					hint.className = 'search-placeholder';
-					hint.textContent = 'Enter keywords to search for novels, then press Enter or click SEARCH';
-					results.appendChild(hint);
-				}
-			}
-
-			async function performSearch() {
-				var input = el('search-input');
-				var keyword = input ? input.value.trim() : '';
-				if (!keyword) { alert('请输入搜索关键词'); if (input) { input.focus(); } return; }
-
-				var resultsDiv = el('search-results');
-				if (!resultsDiv) { return; }
-				resultsDiv.innerHTML = '<div class="loading-indicator"><p class="blink">Searching...</p></div>';
-
-				if (!window.NovelAPI || !NovelAPI.hasCredentials()) {
-					renderListMessage('search-results', '请先在 API 配置页填写 API 凭据后再搜索');
-					return;
-				}
-
-				try {
-					if (UI) { UI.startAPICall(); }
-					var searchData;
-					try {
-						searchData = await NovelAPI.searchNovels(keyword, null, {
-							onRetry: function (attempt, total) {
-								resultsDiv.innerHTML = '<div class="loading-indicator"><p class="blink">Retrying (' +
-									attempt + '/' + total + ')...</p></div>';
-							}
-						});
-					} finally {
-						if (UI) { UI.endAPICall(); }
-					}
-
-					var results = (searchData && searchData.TopicArray) || [];
-					resultsDiv.textContent = '';
-
-					if (!results.length) {
-						// Built as a node: the keyword is user input and interpolating it
-						// into innerHTML was a scripting sink.
-						var empty = document.createElement('div');
-						empty.className = 'search-placeholder';
-						empty.textContent = 'No results found for "' + keyword + '"';
-						resultsDiv.appendChild(empty);
-						return;
-					}
-
-					// The v1 spec documents no search endpoint; `/topics` is the
-					// documented work-list page, so the keyword is filtered server-side
-					// only if the site honours it. Say so rather than implying precision.
-					var paging = NovelAPI.paginationFrom(searchData);
-					var note = document.createElement('div');
-					note.className = 'pagination-note';
-					note.textContent = paging.page === 1
-						? '\u5171 ' + results.length + ' \u9879\uff08\u7b2c ' + paging.page + ' / ' +
-							paging.totalPage + ' \u9875\uff09'
-						: '\u7b2c ' + paging.page + ' / ' + paging.totalPage + ' \u9875';
-					resultsDiv.appendChild(note);
-
-					results.forEach(function (topic) {
-						var score = calculateScore(topic.Views, topic.Upvotes, topic.Followers, topic.Comments, topic.Downvotes);
-
-						var row = document.createElement('div');
-						row.className = 'search-result-item';
-
-						var info = document.createElement('div');
-						info.style.flex = '1';
-
-						var title = document.createElement('div');
-						title.className = 'search-result-title';
-						title.textContent = topic.Title || 'Unknown';
-
-						var meta = document.createElement('div');
-						meta.className = 'search-result-meta';
-						var bits = [];
-						if (topic.UserName) { bits.push('by ' + topic.UserName); }
-						if (topic.Views) { bits.push(topic.Views + ' views'); }
-						if (topic.WordCount) { bits.push(topic.WordCount + ' words'); }
-						meta.textContent = bits.join(' | ');
-
-						info.appendChild(title);
-						info.appendChild(meta);
-
-						var scoreDiv = document.createElement('div');
-						scoreDiv.className = 'search-result-score';
-						scoreDiv.textContent = score.toFixed(1);
-
-						row.appendChild(info);
-						row.appendChild(scoreDiv);
-						row.onclick = function () { displayNovelData(topic.ID); };
-						resultsDiv.appendChild(row);
-					});
-				} catch (error) {
-					console.error('Search failed', error);
-					renderListMessage('search-results',
-						'Search failed: ' + (error && error.message ? error.message : 'unknown error'));
-				}
-			}
-
-			/* -------------------------------------------------------------- *
-			 * Boot
-			 * -------------------------------------------------------------- */
-
-			/** Read ?id= / ?novel= so links like novel-reader.html?id=123 work. */
-			function novelIdFromQuery() {
-				try {
-					var params = new URLSearchParams(window.location.search);
-					return params.get('id') || params.get('novel') || params.get('chapter') || null;
-				} catch (e) {
-					return null;
-				}
-			}
-
-			function boot() {
-				updateStatusDisplay();
-
-				var requested = novelIdFromQuery();
-				if (requested) {
-					displayNovelData(requested);
-				} else {
-					loadDefaultView();
-				}
-			}
-
-			if (document.readyState === 'loading') {
-				document.addEventListener('DOMContentLoaded', boot, { once: true });
-			} else {
-				boot();
-			}
-
-			/* Expose the handlers that the inline onclick attributes call. */
-			window.displayNovelData = displayNovelData;
-			window.loadNovelList = loadNovelList;
-			window.loadSearchPage = loadSearchPage;
-			window.performSearch = performSearch;
-			window.loadHotNovels = loadHotNovels;
-			window.loadLatestUpdates = loadLatestUpdates;
-			window.loadPrevChapter = loadPrevChapter;
-			window.loadNextChapter = loadNextChapter;
-			window.testAPIConnection = testAPIConnection;
-		})();
-	</script>
+	<script type="text/javascript" src="assets/novel-router.js"></script>
+	<script type="text/javascript" src="assets/novel-ui.js"></script>
+	<script type="text/javascript" src="assets/novel-progress.js"></script>
+	<script type="text/javascript" src="assets/novel-reader.js"></script>
 
 	<div class="headtrim"> </div>
 	<div class="baseboard"> </div>
