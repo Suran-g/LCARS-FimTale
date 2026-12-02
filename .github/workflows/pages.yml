@@ -1,0 +1,89 @@
+name: Deploy production artifact to GitHub Pages
+
+# Deployment is deliberately narrow:
+#   1. it only runs for pushes to main (or a manual dispatch from main);
+#   2. github.event.repository.private must be true — a public repository, an
+#      unknown visibility value, or an unsupported event payload skips deploy
+#      and prints a notice. There is no public or branch fallback;
+#   3. only the deploy job receives pages: write and id-token: write.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  visibility-gate:
+    name: Repository visibility gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      private: ${{ steps.gate.outputs.private }}
+    steps:
+      - name: Check repository visibility
+        id: gate
+        env:
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          if [ "$REPOSITORY_PRIVATE" = "true" ]; then
+            echo "private=true" >> "$GITHUB_OUTPUT"
+            echo "Repository is private. The Pages deployment gate is open."
+          else
+            echo "private=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GitHub Pages deployment skipped: repository visibility is not private ('${REPOSITORY_PRIVATE:-unknown}'). No public fallback will be attempted."
+          fi
+
+  build:
+    name: Build and check production artifact
+    needs: visibility-gate
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == true && needs.visibility-gate.outputs.private == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Unit tests
+        run: npm run test:unit
+      - name: Prepare production artifact
+        run: node scripts/prepare-pages.mjs .pages-dist
+      - name: Check production artifact
+        run: node tests/static/check.mjs .pages-dist
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: .pages-dist
+          # .nojekyll is a dotfile; the packager excludes hidden files by default.
+          include-hidden-files: true
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: [visibility-gate, build]
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == true && needs.visibility-gate.outputs.private == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

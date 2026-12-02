@@ -32,13 +32,16 @@
  *   LCARSUI.playSound(id)            -> play a beep, never throws
  *   LCARSUI.playSoundAndRedirect(id, url)
  *   LCARSUI.topFunction()            -> scroll to top
+ *   LCARSUI.bindActions(root = document)
+ *                                     -> bind data-href / data-sound /
+ *                                        data-action="top" controls
  *   LCARSUI.escapeHtml(value)        -> HTML-escape untrusted text
  *   LCARSUI.text(value)              -> String(value) but null/undefined -> ''
  *
  * All internal state is private; nothing here touches globals other than the
  * documented `window.LCARSUI` object and the legacy `playSound`,
- * `playSoundAndRedirect` and `topFunction` names that the inline `onclick`
- * attributes in the template markup rely on.
+ * `playSoundAndRedirect` and `topFunction` names that older template markup
+ * still relies on.
  */
 (function (window, document) {
 	'use strict';
@@ -181,6 +184,138 @@
 		}
 		document.body.scrollTop = 0;
 		document.documentElement.scrollTop = 0;
+	}
+
+	/* ------------------------------------------------------------------ *
+	 * Declarative actions (replacement for inline onclick handlers)
+	 * ------------------------------------------------------------------ */
+
+	var boundActionRoots = typeof WeakSet === 'function' ? new WeakSet() : null;
+
+	/**
+	 * Find the nearest declarative action element for an event.
+	 * @param {Event} event
+	 * @returns {(Element|null)}
+	 */
+	function actionTarget(event) {
+		var target = event.target;
+		if (!target || typeof target.closest !== 'function') { return null; }
+		return target.closest('[data-href], [data-sound], [data-action]');
+	}
+
+	function isNativeControl(element) {
+		return Boolean(element) && /^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(element.tagName);
+	}
+
+	/**
+	 * Give the template's non-native panel divs the same keyboard contract as a
+	 * button. The visible LCARS panel text collapses to just a number below
+	 * 525px because .hop is display:none, so the accessible name is copied (with
+	 * the hidden suffix) before CSS can remove it.
+	 *
+	 * @param {(Document|Element)=} root
+	 */
+	function enhancePanelControls(root) {
+		var scope = root || document;
+		var selector = 'div[data-href], div[data-action], div[data-reader-action], div[data-config-action]';
+		Array.prototype.forEach.call(scope.querySelectorAll(selector), function (element) {
+			if (element.hasAttribute('role') && element.getAttribute('role') !== 'button') { return; }
+			if (!element.hasAttribute('role')) { element.setAttribute('role', 'button'); }
+			if (!element.hasAttribute('tabindex')) { element.setAttribute('tabindex', '0'); }
+			if (element.hasAttribute('aria-label')) { return; }
+			var label = (element.textContent || '').replace(/\s+/g, ' ').trim();
+			label = label.replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
+			if (!label) {
+				label = element.getAttribute('data-href') || element.getAttribute('data-reader-action') ||
+					element.getAttribute('data-config-action') || element.getAttribute('data-action') || '导航';
+			}
+			element.setAttribute('aria-label', label);
+		});
+	}
+
+	function runAction(target) {
+		if (!target) { return; }
+
+		var action = target.getAttribute('data-action');
+		var href = target.getAttribute('data-href');
+		var sound = target.getAttribute('data-sound');
+
+		// data-action="top" is the only named action shared by every page.
+		if (action === 'top') {
+			topFunction();
+			if (sound) { playSound(sound); }
+			return;
+		}
+		if (href) {
+			if (sound) { playSoundAndRedirect(sound, href); }
+			else { window.location.href = href; }
+			return;
+		}
+		if (sound) { playSound(sound); }
+	}
+
+	/**
+	 * Bind declarative navigation/sound controls under `root`.
+	 *
+	 * Replaces the inline onclick attributes that used to sit on navigation
+	 * pills, panels and the scroll-to-top button:
+	 *
+	 *   data-href="page.html"       navigate when activated
+	 *   data-sound="audio1"         play that beep (with data-href: beep first)
+	 *   data-action="top"           scroll to the top of the page
+	 *
+	 * Delegation means markup rendered later is covered too. Binding the same
+	 * root twice is a no-op, and native buttons/links keep their built-in
+	 * keyboard activation.
+	 *
+	 * @param {(Document|Element)=} root
+	 */
+	function bindActions(root) {
+		var scope = root || document;
+		if (boundActionRoots) {
+			if (boundActionRoots.has(scope)) { return; }
+			boundActionRoots.add(scope);
+		}
+
+		scope.addEventListener('click', function (event) {
+			if (event.__lcarsActionHandled) { return; }
+			var target = actionTarget(event);
+			if (!target) { return; }
+			event.__lcarsActionHandled = true;
+			event.preventDefault();
+			runAction(target);
+		});
+
+		// Non-native controls (the template's panel divs) are not activated by
+		// Enter/Space automatically; support them if they are made focusable.
+		scope.addEventListener('keydown', function (event) {
+			if (event.key !== 'Enter' && event.key !== ' ') { return; }
+			if (event.__lcarsActionHandled) { return; }
+			var target = event.target;
+			if (!target || typeof target.closest !== 'function') { return; }
+			if (isNativeControl(target)) { return; }
+
+			// Page-specific actions (reader/config panels) are delegated click
+			// handlers. They are focusable via enhancePanelControls(), so a
+			// keyboard activation must synthesise the same click those handlers
+			// already understand instead of duplicating their logic here.
+			var delegated = target.closest('[data-reader-action], [data-config-action]');
+			var control = actionTarget(event);
+			if (!control && !delegated) { return; }
+			var actionElement = delegated || control;
+			if (isNativeControl(actionElement)) { return; }
+
+			event.__lcarsActionHandled = true;
+			event.preventDefault();
+			if (delegated) {
+				// A reader/config panel can also carry data-sound. Clicking it runs
+				// both the shared click handler (that plays the sound) and the
+				// page's delegated action; runAction() alone would only beep.
+				delegated.click();
+			} else {
+				runAction(control);
+			}
+		});
 	}
 
 	/**
@@ -519,50 +654,6 @@
 	}
 
 	/* ------------------------------------------------------------------ *
-	 * Attribution footer
-	 * ------------------------------------------------------------------ */
-
-	/**
-	 * Site-wide attribution required by the template licence.
-	 *
-	 * The LCARS End-User License Agreement requires that any site built from the
-	 * template (a) links back to the Licensor's website and (b) states that
-	 * changes were made. Two pages shipped with no footer at all and the rest said
-	 * only "by www.TheLCARS.com", so the "with modifications" half of the
-	 * requirement was missing everywhere.
-	 *
-	 * The block is inserted into every `[data-lcars-footer]` placeholder, and
-	 * appended to pages that have no `<footer>` element yet, so the notice cannot
-	 * be forgotten when a page is added. The markup is static, so it is present in
-	 * the DOM and visible to crawlers.
-	 */
-	function renderFooter() {
-		var year = new Date().getFullYear();
-		var html =
-			'<p><strong>LCARS Inspired Website Template</strong> by ' +
-			'<a href="https://www.thelcars.com" target="_blank" rel="noopener noreferrer">www.TheLCARS.com</a>' +
-			', with modifications.</p>' +
-			'<p>Star Trek and related marks are trademarks of CBS Studios Inc. ' +
-			'This site is in no way affiliated with CBS Studios Inc.</p>' +
-			'<p>Content &copy; ' + year + ' LCARS-FimTale &mdash; ' +
-			'a non-commercial fan project for personal and educational use only.</p>';
-
-		var hosts = document.querySelectorAll('[data-lcars-footer]');
-		if (!hosts.length) {
-			// No placeholder on this page: only add one if the page has no footer.
-			if (document.querySelector('footer')) { return; }
-			var main = document.querySelector('.right-frame') || document.body;
-			var created = document.createElement('footer');
-			main.appendChild(created);
-			hosts = [created];
-		}
-
-		Array.prototype.forEach.call(hosts, function (host) {
-			host.innerHTML = html;
-		});
-	}
-
-	/* ------------------------------------------------------------------ *
 	 * Bootstrap
 	 * ------------------------------------------------------------------ */
 
@@ -578,9 +669,11 @@
 	}
 
 	function boot() {
-		renderFooter();
+		// Attribution is static HTML; JavaScript is not required to display it.
 		initScrollTop();
 		bindTopButton();
+		enhancePanelControls(document);
+		bindActions(document);
 		initDynamicData();
 	}
 
@@ -607,11 +700,11 @@
 		playSound: playSound,
 		playSoundAndRedirect: playSoundAndRedirect,
 		topFunction: topFunction,
+		bindActions: bindActions,
+		enhancePanelControls: enhancePanelControls,
 		// string helpers for callers that build HTML
 		text: text,
 		escapeHtml: escapeHtml,
-		// attribution
-		renderFooter: renderFooter,
 		// diagnostics
 		getDeviceName: getDeviceName,
 		getBrowserName: getBrowserName

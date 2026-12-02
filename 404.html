@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!--
+  GitHub Pages project site base path: /LCARS-FimTale/.
+  GitHub serves this file for missing paths at any depth, so every local
+  stylesheet and recovery link below is absolute and rooted at the project
+  site, never at the missing nested directory.
+  If the repository/site is renamed, or the site moves to a custom domain or a
+  root/user Pages deployment, change the base here, in
+  scripts/prepare-pages.mjs (PROJECT_BASE_PATH), and in
+  tests/browser/not-found.spec.mjs.
+-->
+<html lang="zh-CN">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://fimtale.com; img-src 'self' https:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
+	<meta name="referrer" content="no-referrer">
+	<meta name="format-detection" content="telephone=no">
+	<title>404 — 页面未找到 | LCARS-FimTale</title>
+	<link rel="stylesheet" type="text/css" href="/LCARS-FimTale/assets/classic.css">
+	<style>
+		.compatibility-main h1 {
+			color: #f96;
+			text-transform: uppercase;
+			letter-spacing: 0.08em;
+		}
+		.error-code {
+			color: #c9f;
+			font-size: clamp(4rem, 18vw, 9rem);
+			font-weight: bold;
+			line-height: 1;
+			margin: 0 0 0.5rem;
+		}
+		.error-message {
+			color: #fba;
+			font-size: 1.1rem;
+			line-height: 1.8;
+			overflow-wrap: anywhere;
+		}
+		.error-actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.75rem;
+			list-style: none;
+			margin: 2rem 0;
+			padding: 0;
+		}
+		.error-actions a {
+			display: inline-block;
+			padding: 0.7rem 1.4rem;
+			background: #993;
+			color: #000;
+			border-radius: 999px;
+			font-weight: bold;
+			text-decoration: none;
+		}
+		.error-actions a:hover,
+		.error-actions a:focus-visible {
+			background: #fc9;
+		}
+	</style>
+</head>
+<body class="compatibility-page">
+	<main class="compatibility-main">
+		<p class="error-code" aria-hidden="true">404</p>
+		<h1>航向偏离</h1>
+		<p class="error-message">
+			请求的页面不存在。它可能已被移动、删除，或链接地址有误。
+			你可以返回首页，或直接打开阅读器。
+		</p>
+		<nav aria-label="404 页面导航">
+			<ul class="error-actions">
+				<li><a href="/LCARS-FimTale/classic-standard.html">返回首页</a></li>
+				<li><a href="/LCARS-FimTale/novel-reader.html">打开阅读器</a></li>
+				<li><a href="/LCARS-FimTale/api-config.html">配置 API</a></li>
+			</ul>
+		</nav>
+	</main>
+	<footer class="compatibility-attribution">
+		LCARS Inspired Website Template by <a href="https://www.thelcars.com" rel="noopener noreferrer">www.TheLCARS.com</a>, with modifications.
+	</footer>
+</body>
+</html>

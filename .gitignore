@@ -72,6 +72,16 @@ yarn-error.log*
 pnpm-debug.log*
 .pnpm-store/
 
+# --- test output / deployment staging (never committed) ----------------------
+test-results/
+playwright-report/
+blob-report/
+.pages-dist/
+
+# --- local agent tooling / evidence workspaces (never committed) -------------
+# Superpowers / subagent scratch, snapshots, logs and screenshots.
+.superpowers/
+
 # --- caches ------------------------------------------------------------------
 .cache/
 .parcel-cache/

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta http-equiv="Content-Security-Policy"
+		content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://fimtale.com; object-src 'none'; base-uri 'none'">
+	<meta name="referrer" content="no-referrer">
+	<title>FimTale 只读契约检查（本地手工工具）</title>
+	<link rel="stylesheet" href="../../assets/classic.css">
+</head>
+<body>
+<main class="container">
+	<header>
+		<h1>FimTale 只读契约检查</h1>
+		<p>
+			本地手工工具，不属于生产页面，也不会进入 GitHub Pages artifact。
+			它只读取公开/账号只读端点，<strong>从不执行任何写操作</strong>，不会自动批量运行，
+			不会保存响应正文，也不会显示密钥、完整请求 URL 或私有正文。
+		</p>
+		<p id="contract-auth-mode" class="contract-auth-mode" role="status" aria-live="polite">首页认证模式：读取中…</p>
+		<p>
+			请使用你<strong>自己的专用测试密钥</strong>，并只在你自己的浏览器中运行。
+			详细说明与判定标准见 <code>tests/manual/README.md</code>。
+		</p>
+	</header>
+
+	<section aria-labelledby="credentials-title">
+		<h2 id="credentials-title">1. 专用凭据（仅本标签页会话）</h2>
+		<div class="form-group">
+			<label for="contractKey">APIKey（8 位小写十六进制）</label>
+			<input id="contractKey" name="contractKey" type="text" autocomplete="off" spellcheck="false" maxlength="8">
+		</div>
+		<div class="form-group">
+			<label for="contractPass">APIPass（12 位小写十六进制）</label>
+			<input id="contractPass" name="contractPass" type="password" autocomplete="off" maxlength="12">
+		</div>
+		<div class="form-group">
+			<label for="contractUser">公开用户名（仅“用户”检查使用，可留空）</label>
+			<input id="contractUser" name="contractUser" type="text" autocomplete="off" spellcheck="false">
+		</div>
+		<p>
+			<button type="button" data-contract-action="load">载入到当前标签页会话</button>
+			<button type="button" data-contract-action="clear">清除本页凭据</button>
+		</p>
+		<p id="contract-status" role="status" aria-live="polite">尚未载入凭据。</p>
+	</section>
+
+	<section aria-labelledby="checks-title">
+		<h2 id="checks-title">2. 独立检查（每次只运行你点击的一项）</h2>
+		<p>
+			先运行“核心 CORS / 首页读取”。若它失败，请再单独运行“POST / GET 对照”：
+			该对照会对 <code>/</code>、<code>/topics（page=1）</code>、<code>/t/4</code> 分别显式发送
+			POST 与 GET 共六次请求，并逐项列出方法与状态分类。六种组合是否全部成功，只能由你这次
+			真实运行确认。页首显示的是首页认证模式：它只决定 <code>/</code> 的读取；经真实契约确认的
+			<code>/topics</code> 与 <code>/t/{id}</code> 固定使用 GET，凭据会出现在请求 URL 中，属前端
+			无法消除的已知风险。其余检查可在核心读取可用后按需单独运行。
+		</p>
+		<p class="contract-actions">
+			<button type="button" data-contract-check="core-cors">核心 CORS / 首页读取</button>
+			<button type="button" data-contract-check="post-get">POST / GET 对照</button>
+			<button type="button" data-contract-check="topics">topics 参数</button>
+			<button type="button" data-contract-check="chapter">章节 Menu / ParentInfo</button>
+			<button type="button" data-contract-check="comments">评论</button>
+			<button type="button" data-contract-check="favorites">收藏</button>
+			<button type="button" data-contract-check="history">历史</button>
+			<button type="button" data-contract-check="tags">标签</button>
+			<button type="button" data-contract-check="channels">频道</button>
+			<button type="button" data-contract-check="user">用户</button>
+		</p>
+		<ol id="contract-results" aria-live="polite"></ol>
+	</section>
+
+	<section aria-labelledby="export-title">
+		<h2 id="export-title">3. 脱敏结果摘要</h2>
+		<p>
+			结果只包含检查名、通过/失败、状态分类、字段存在性与数量。点击下方按钮生成可复制的脱敏文本；
+			不要把截图、密钥或任何响应正文贴到公开位置。
+		</p>
+		<p>
+			<button type="button" data-contract-action="copy">生成脱敏摘要</button>
+		</p>
+		<label for="contract-export">可复制的脱敏摘要</label>
+		<textarea id="contract-export" readonly rows="10" spellcheck="false"></textarea>
+	</section>
+
+	<section aria-labelledby="safety-title">
+		<h2 id="safety-title">安全边界</h2>
+		<ul>
+			<li>凭据只写入当前标签页的 sessionStorage（与主应用一致），不会写入 localStorage；离开前请点“清除本页凭据”。</li>
+			<li>GET 对照会把凭据放进请求 URL，这是官方兼容模式的已知风险；仅在你主动点击该项时发生。</li>
+			<li>本工具不调用发布评论、收藏增删、资料修改或任何 <code>Action</code> 写接口。</li>
+			<li>浏览器跨域（CORS）和上游是否接受 POST 读法，只能由你这次真实运行确认；自动测试的 fixture 不算线上验证。</li>
+		</ul>
+	</section>
+</main>
+<script src="../../assets/novel-security.js"></script>
+<script src="../../assets/novel-store.js"></script>
+<script src="../../assets/novel-api.js"></script>
+<script src="./contract.js"></script>
+</body>
+</html>

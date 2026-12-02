@@ -4,6 +4,8 @@
 	<meta charset="UTF-8">
 	<title>LCARS-FimTale - Welcome</title>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://fimtale.com; img-src 'self' https:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
+	<meta name="referrer" content="no-referrer">
 	<meta name="format-detection" content="telephone=no">
 	<link rel="stylesheet" type="text/css" href="assets/classic.css">
 	<style>
@@ -199,6 +201,9 @@
 				display: none;
 			}
 		}
+		.field-hint { color: #99a; font-size: 0.85rem; margin: 0.5rem 0 0; }
+		.field-hint a { color: #89f; }
+		.auth-notice { margin: 1rem 0 0; padding: 0.75rem 1rem; background: rgba(249,153,102,0.12); border-left: 4px solid #f96; color: #f96; }
 	</style>
 </head>
 <body>
@@ -226,26 +231,26 @@
 				</div>
 			</div>
 			<div class="pillbox">
-				<button onclick="playSoundAndRedirect('audio1', 'classic-standard.html')" class="pill">HOME</button>
-				<button onclick="playSoundAndRedirect('audio1', 'novel-reader.html')" class="pill">READER</button>
-				<button onclick="playSoundAndRedirect('audio1', 'api-config.html')" class="pill">API</button>
-				<button onclick="playSoundAndRedirect('audio1', 'about.html')" class="pill">HELP</button>
+				<button data-sound="audio1" data-href="classic-standard.html" class="pill">HOME</button>
+				<button data-sound="audio1" data-href="novel-reader.html" class="pill">READER</button>
+				<button data-sound="audio1" data-href="api-config.html" class="pill">API</button>
+				<button data-sound="audio1" data-href="about.html" class="pill">HELP</button>
 			</div>
 			<div class="lcars-list-2 uppercase">
 				<ul>
-					<li>System: Online</li>
-					<li>Status: Ready</li>
-					<li>API: Config</li>
-					<li class="bullet-almond-creme font-almond-creme">User: Guest</li>
+					<li>LCARS: 24.2</li>
+					<li>MODE: HOME</li>
+					<li>THEME: CLASSIC</li>
+					<li class="bullet-almond-creme font-almond-creme">BUILD: STATIC</li>
 				</ul>
 			</div>
 		</section>
 		
 		<section id="column-2">
 			<div class="panel-11"> NOVEL </div>		
-			<button onclick="playSoundAndRedirect('audio2', 'classic-standard.html')" class="sidebar-button button-almond-creme">HOME</button>
-			<button onclick="playSoundAndRedirect('audio2', 'novel-reader.html')" class="sidebar-button button-butterscotch">READER</button>
-			<button onclick="playSoundAndRedirect('audio2', 'api-config.html')" class="sidebar-button button-african-violet">API KEY</button>
+			<button data-sound="audio2" data-href="classic-standard.html" class="sidebar-button button-almond-creme">HOME</button>
+			<button data-sound="audio2" data-href="novel-reader.html" class="sidebar-button button-butterscotch">READER</button>
+			<button data-sound="audio2" data-href="api-config.html" class="sidebar-button button-african-violet">API KEY</button>
 			<div class="panel-12"> SYSTEM </div>
 			<div class="panel-13">ACTIVE</div>
 			<div class="panel-14">LOCAL</div>
@@ -255,7 +260,7 @@
 		<section id="column-3">
 			<div class="wrap">
 				<div class="left-frame-top">
-					<button onclick="playSoundAndRedirect('audio1', 'classic-standard.html')" class="panel-1-button">HOME</button>
+					<button data-sound="audio1" data-href="classic-standard.html" class="panel-1-button">HOME</button>
 					<div class="panel-2">01<span class="hop">-INDEX</span></div>
 				</div>
 				<div class="right-frame-top">
@@ -293,10 +298,10 @@
 							</div>
 						</div>				
 						<nav> 
-							<button onclick="playSoundAndRedirect('audio1', 'classic-standard.html')">HOME</button>
-							<button onclick="playSoundAndRedirect('audio1', 'novel-reader.html')">READER</button>
-							<button onclick="playSoundAndRedirect('audio1', 'api-config.html')">API</button>
-							<button onclick="playSoundAndRedirect('audio1', 'about.html')">HELP</button>
+							<button data-sound="audio1" data-href="classic-standard.html">HOME</button>
+							<button data-sound="audio1" data-href="novel-reader.html">READER</button>
+							<button data-sound="audio1" data-href="api-config.html">API</button>
+							<button data-sound="audio1" data-href="about.html">HELP</button>
 						</nav>
 					</div>
 					<div class="bar-panel first-bar-panel">
@@ -311,18 +316,18 @@
 			
 			<div class="wrap" id="gap">
 				<div class="left-frame">
-					<button onclick="topFunction(); playSound('audio3')" id="topBtn"><span class="hop">screen</span> top</button>
+					<button data-action="top" data-sound="audio3" id="topBtn"><span class="hop">screen</span> top</button>
 					<div>
-						<div class="panel-3" onclick="playSoundAndRedirect('audio2', 'classic-standard.html')">02<span class="hop">-HOME</span></div>
-						<div class="panel-4" onclick="playSoundAndRedirect('audio2', 'novel-reader.html')">03<span class="hop">-READER</span></div>
-						<div class="panel-5" onclick="playSoundAndRedirect('audio2', 'api-config.html')">04<span class="hop">-API KEY</span></div>
-						<div class="panel-6" onclick="playSoundAndRedirect('audio2', 'novel-reader.html')">05<span class="hop">-READER</span></div>
-						<div class="panel-7" onclick="playSoundAndRedirect('audio2', 'about.html')">06<span class="hop">-ABOUT</span></div>
-						<div class="panel-8" onclick="playSoundAndRedirect('audio2', 'api-config.html')">07<span class="hop">-CONFIG</span></div>
-						<div class="panel-9" onclick="playSoundAndRedirect('audio2', 'about.html')">08<span class="hop">-EXIT</span></div>
+						<div class="panel-3" data-sound="audio2" data-href="classic-standard.html">02<span class="hop">-HOME</span></div>
+						<div class="panel-4" data-sound="audio2" data-href="novel-reader.html">03<span class="hop">-READER</span></div>
+						<div class="panel-5" data-sound="audio2" data-href="api-config.html">04<span class="hop">-API KEY</span></div>
+						<div class="panel-6" data-sound="audio2" data-href="novel-reader.html">05<span class="hop">-READER</span></div>
+						<div class="panel-7" data-sound="audio2" data-href="about.html">06<span class="hop">-ABOUT</span></div>
+						<div class="panel-8" data-sound="audio2" data-href="api-config.html">07<span class="hop">-CONFIG</span></div>
+						<div class="panel-9" data-sound="audio2" data-href="about.html">08<span class="hop">-EXIT</span></div>
 					</div>
 					<div>
-						<div class="panel-10" onclick="playSoundAndRedirect('audio2', 'about.html')">09<span class="hop">-STATUS</span></div>
+						<div class="panel-10" data-sound="audio2" data-href="about.html">09<span class="hop">-STATUS</span></div>
 					</div>
 				</div>
 				
@@ -377,31 +382,33 @@
 							<div class="lcars-bar"></div>
 							
 							<div class="welcome-buttons">
-								<button class="welcome-btn welcome-btn-primary" onclick="playSoundAndRedirect('audio2', 'novel-reader.html')">
+								<button class="welcome-btn welcome-btn-primary" data-sound="audio2" data-href="novel-reader.html">
 									开始阅读
 								</button>
-								<button class="welcome-btn welcome-btn-secondary" onclick="playSoundAndRedirect('audio2', 'api-config.html')">
+								<button class="welcome-btn welcome-btn-secondary" data-sound="audio2" data-href="api-config.html">
 									配置 API
 								</button>
-								<button class="welcome-btn welcome-btn-outline" onclick="playSound('audio3')">
+								<button class="welcome-btn welcome-btn-outline" data-sound="audio3" data-href="about.html">
 									了解更多
 								</button>
 							</div>
 							
 							<div class="status-info">
 								<h3 class="status-title">系统状态</h3>
-								<p class="status-text">
-									<span id="api-status">API 状态: 未配置</span> | 
-									<span id="user-status">用户: 访客模式</span> | 
-									<span id="connection-status">连接: 离线</span>
-								</p>
+								<ul class="lcars-list status-list">
+									<li><span id="api-status">API 状态: 未配置</span></li>
+									<li><span id="user-status">认证: 未配置</span></li>
+									<li><span id="connection-status">验证: 未验证</span></li>
+								</ul>
+								<p class="field-hint">需要自己的 FimTale 凭据：在 <a href="https://fimtale.com/settings" target="_blank" rel="noopener noreferrer">FimTale 设置页</a>申请 APIPermission 后生成密钥；每个账号最多 3 对 APIKey / APIPass。</p>
+								<p class="auth-notice" id="auth-notice" hidden></p>
 							</div>
 						</div>
 					</main>
 					
-					<footer data-lcars-footer>
-			 		Content &copy; 2024 LCARS Novel Reader<br>
-					LCARS Inspired Website Template by <a href="https://www.thelcars.com">www.TheLCARS.com</a>
+					<footer class="site-attribution">
+						Content &copy; 2024 LCARS Novel Reader<br>
+						LCARS Inspired Website Template by <a href="https://www.thelcars.com" target="_blank" rel="noopener noreferrer">www.TheLCARS.com</a>, with modifications.
 					</footer> 
 				</div>
 			</div>
@@ -411,44 +418,10 @@
 	<script type="text/javascript" src="assets/lcars.js"></script>
 	<script type="text/javascript" src="assets/lcars-ui.js"></script>
 	<script type="text/javascript" src="assets/lcars-responsive.js"></script>
+	<script type="text/javascript" src="assets/novel-security.js"></script>
+	<script type="text/javascript" src="assets/novel-store.js"></script>
 	<script type="text/javascript" src="assets/novel-api.js"></script>
-	<script type="text/javascript">
-		/**
-		 * Reflect the API credential state in the page's status line.
-		 *
-		 * The clock, device, network, battery, memory, uptime and language readouts
-		 * in the data cascade are entirely handled by assets/lcars-ui.js through the
-		 * data-lcars-readout="home" attribute on the cascade wrapper. This page used
-		 * to carry its own copy of all of that code.
-		 */
-		function checkAPIStatus() {
-			var configured = false;
-			try {
-				configured = Boolean(window.NovelAPI && NovelAPI.hasCredentials());
-			} catch (e) {
-				configured = false;
-			}
-
-			var apiStatus = document.getElementById('api-status');
-			var userStatus = document.getElementById('user-status');
-			var connectionStatus = document.getElementById('connection-status');
-
-			if (apiStatus) {
-				apiStatus.textContent = 'API 状态: ' + (configured ? '已配置' : '未配置');
-				apiStatus.style.color = configured ? '#6c6' : '#c66';
-			}
-			if (userStatus) {
-				userStatus.textContent = '用户: ' + (configured ? '已登录' : '访客模式');
-				userStatus.style.color = configured ? '#6c6' : '#f80';
-			}
-			if (connectionStatus) {
-				connectionStatus.textContent = '连接: ' + (configured ? '在线' : '离线');
-				connectionStatus.style.color = configured ? '#6c6' : '#c66';
-			}
-		}
-
-		document.addEventListener('DOMContentLoaded', checkAPIStatus);
-	</script>
+	<script type="text/javascript" src="assets/page-home.js"></script>
 	
 	<div class="headtrim"> </div>
 	<div class="baseboard"> </div>
